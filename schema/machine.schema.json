@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://partlab.dev/schema/machine.schema.json",
+  "title": "Machine",
+  "description": "A partlab machine: parts, connection graph and challenges. The engine is generic and reads only this.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "name", "lang", "model", "parts", "connections", "challenges"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "#/$defs/slug" },
+    "name": { "type": "string", "minLength": 1 },
+    "lang": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$", "description": "BCP-47 language of all text fields, e.g. en" },
+    "model": { "type": "string", "minLength": 1, "description": "Path to the .glb, relative to this file." },
+    "parts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/part" } },
+    "connections": { "type": "array", "items": { "$ref": "#/$defs/connection" } },
+    "challenges": { "type": "array", "items": { "$ref": "#/$defs/challenge" } }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "vec3": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "partRef": { "$ref": "#/$defs/slug", "description": "Id of a part in this machine." },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "summary", "howItWorks", "mesh", "explode"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1, "description": "What it is, 1-2 sentences." },
+        "howItWorks": { "type": "string", "minLength": 1, "description": "How it works, in plain language." },
+        "mesh": { "type": "string", "minLength": 1, "description": "glTF node name." },
+        "explode": { "$ref": "#/$defs/vec3", "description": "Offset in model units from the assembled position." },
+        "group": { "type": "string", "description": "Optional sub-assembly label." },
+        "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+    "connection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "from", "to", "type", "direction", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "from": { "$ref": "#/$defs/partRef" },
+        "to": { "$ref": "#/$defs/partRef" },
+        "type": { "enum": ["mechanical", "electrical", "fluid", "gas", "signal"] },
+        "direction": { "enum": ["forward", "both"], "description": "forward: flow goes from -> to." },
+        "label": { "type": "string", "minLength": 1, "maxLength": 60 }
+      }
+    },
+    "challenge": {
+      "oneOf": [
+        { "$ref": "#/$defs/identifyPart" },
+        { "$ref": "#/$defs/whichPartDoes" },
+        { "$ref": "#/$defs/symptomSuspects" }
+      ]
+    },
+    "identifyPart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "difficulty", "prompt", "target", "choices"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "kind": { "const": "identify-part" },
+        "difficulty": { "enum": [1, 2, 3] },
+        "explanation": { "type": "string" },
+        "prompt": { "type": "string", "minLength": 1 },
+        "target": { "$ref": "#/$defs/partRef" },
+        "choices": { "type": "array", "items": { "$ref": "#/$defs/partRef" }, "minItems": 2, "uniqueItems": true }
+      }
+    },
+    "whichPartDoes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "difficulty", "prompt", "answer", "distractors"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "kind": { "const": "which-part-does" },
+        "difficulty": { "enum": [1, 2, 3] },
+        "explanation": { "type": "string" },
+        "prompt": { "type": "string", "minLength": 1 },
+        "answer": { "$ref": "#/$defs/partRef" },
+        "distractors": { "type": "array", "items": { "$ref": "#/$defs/partRef" }, "minItems": 1, "uniqueItems": true }
+      }
+    },
+    "symptomSuspects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "difficulty", "status", "symptom", "suspects"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "kind": { "const": "symptom-suspects" },
+        "status": { "const": "later", "description": "Reserved: validated but ignored by the engine in v1." },
+        "difficulty": { "enum": [1, 2, 3] },
+        "explanation": { "type": "string" },
+        "symptom": { "type": "string", "minLength": 1 },
+        "suspects": { "type": "array", "items": { "$ref": "#/$defs/partRef" }, "minItems": 1, "uniqueItems": true, "description": "Ranked, most likely first." }
+      }
+    }
+  }
+}

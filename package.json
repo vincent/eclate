@@ -1,0 +1,23 @@
+{
+  "name": "partlab",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "gen:types": "json2ts -i schema/machine.schema.json -o src/machine/types.ts --additionalProperties=false",
+    "gen:sample-glb": "tsx scripts/build-sample-glb.ts",
+    "validate": "tsx scripts/validate-machines.ts",
+    "validate:strict": "tsx scripts/validate-machines.ts --strict",
+    "scaffold": "tsx scripts/scaffold-machine.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "ajv": "^8.20.0",
+    "json-schema-to-typescript": "^16.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

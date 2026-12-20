@@ -1,0 +1,78 @@
+{
+  "$schema": "../../schema/machine.schema.json",
+  "schemaVersion": 1,
+  "id": "drain-pump",
+  "name": "Washing machine drain pump",
+  "lang": "en",
+  "model": "model.glb",
+  "parts": [
+    {
+      "id": "pump-motor", "name": "Pump motor", "mesh": "PumpMotor", "explode": [0.2, 0, 0], "group": "pump",
+      "summary": "A small mains-powered electric motor that turns the impeller.",
+      "howItWorks": "When the control board applies mains voltage, the motor's rotor spins and drives the impeller through a short shaft. It only runs while the machine is draining, usually for a few seconds to a few minutes."
+    },
+    {
+      "id": "impeller", "name": "Impeller", "mesh": "Impeller", "explode": [0, 0, 0.3], "group": "pump",
+      "summary": "A small paddle wheel inside the pump housing that moves the water.",
+      "howItWorks": "The motor spins the impeller. Its vanes fling water outwards by centrifugal force, creating suction at the inlet and pressure at the outlet, which pushes water up and out through the drain hose."
+    },
+    {
+      "id": "pump-housing", "name": "Pump housing", "mesh": "PumpHousing", "explode": [-0.12, 0, -0.25], "group": "pump",
+      "summary": "The plastic casing (volute) that holds the impeller and guides water from inlet to outlet.",
+      "howItWorks": "Water enters at the centre of the housing and is thrown outwards by the impeller into a curved channel that narrows towards the outlet, turning the spinning motion into a steady flow."
+    },
+    {
+      "id": "debris-filter", "name": "Debris filter", "mesh": "DebrisFilter", "explode": [-0.35, 0, 0], "group": "pump",
+      "summary": "A screw-in plug with a strainer that catches coins, buttons and lint before they reach the impeller.",
+      "howItWorks": "All drain water passes through the filter first. Solid objects are trapped in it instead of jamming the impeller. It is reachable from the front of the machine so users can unscrew and clean it."
+    },
+    {
+      "id": "sump-hose", "name": "Sump hose", "mesh": "SumpHose", "explode": [-0.1, 0.3, 0], "group": "hoses",
+      "summary": "The flexible hose that carries dirty water from the bottom of the tub to the pump.",
+      "howItWorks": "Gravity moves water from the tub down the hose to the pump inlet. The hose is ribbed so it can flex with the tub's vibration during the spin cycle."
+    },
+    {
+      "id": "drain-hose", "name": "Drain hose", "mesh": "DrainHose", "explode": [-0.1, -0.3, 0], "group": "hoses",
+      "summary": "The hose that carries pumped water from the pump outlet to the household drain.",
+      "howItWorks": "The pump pushes water through this hose, which is hooked up to a standpipe or sink trap. The loop at the top stops water from siphoning out of the tub on its own."
+    },
+    {
+      "id": "control-board", "name": "Control board", "mesh": "ControlBoard", "explode": [0, 0.25, 0], "group": "electronics",
+      "summary": "The electronic brain of the washing machine that runs the programme.",
+      "howItWorks": "It reads the selected programme and the water level signal, and switches the pump motor on with a power switch (a triac or relay) when the tub needs to be emptied. It switches the pump off again once the tub is empty."
+    },
+    {
+      "id": "pressure-switch", "name": "Pressure switch", "mesh": "PressureSwitch", "explode": [0.2, 0.25, 0], "group": "electronics",
+      "summary": "A sensor that tells the control board how much water is in the tub.",
+      "howItWorks": "Rising water traps and compresses air in a small tube. The air pressure pushes on a diaphragm inside the switch, which changes its electrical signal at set water levels, such as empty, full and overflow."
+    },
+    {
+      "id": "pressure-tube", "name": "Pressure tube", "mesh": "PressureTube", "explode": [0.25, -0.1, 0], "group": "electronics",
+      "summary": "A thin air tube that links the bottom of the tub to the pressure switch.",
+      "howItWorks": "As the water level rises in the tub, it squeezes the air trapped in this tube. The pressure of that air is passed to the pressure switch, which uses it to measure the water level."
+    }
+  ],
+  "connections": [
+    { "id": "sump-to-filter", "from": "sump-hose", "to": "debris-filter", "type": "fluid", "direction": "forward", "label": "Dirty water from tub" },
+    { "id": "filter-to-housing-water", "from": "debris-filter", "to": "pump-housing", "type": "fluid", "direction": "forward", "label": "Filtered water to pump inlet" },
+    { "id": "housing-to-drain", "from": "pump-housing", "to": "drain-hose", "type": "fluid", "direction": "forward", "label": "Pumped water to drain" },
+    { "id": "motor-to-impeller", "from": "pump-motor", "to": "impeller", "type": "mechanical", "direction": "forward", "label": "Shaft turns impeller" },
+    { "id": "impeller-in-housing", "from": "impeller", "to": "pump-housing", "type": "mechanical", "direction": "both", "label": "Impeller sits inside housing" },
+    { "id": "motor-on-housing", "from": "pump-motor", "to": "pump-housing", "type": "mechanical", "direction": "both", "label": "Motor mounted on housing" },
+    { "id": "filter-in-housing", "from": "debris-filter", "to": "pump-housing", "type": "mechanical", "direction": "both", "label": "Filter screws into housing" },
+    { "id": "board-to-motor", "from": "control-board", "to": "pump-motor", "type": "electrical", "direction": "forward", "label": "230 V drain power" },
+    { "id": "switch-to-board", "from": "pressure-switch", "to": "control-board", "type": "signal", "direction": "forward", "label": "Water level signal" },
+    { "id": "tube-to-switch", "from": "pressure-tube", "to": "pressure-switch", "type": "gas", "direction": "forward", "label": "Air pressure from tub" }
+  ],
+  "challenges": [
+    { "id": "id-impeller", "kind": "identify-part", "difficulty": 1, "prompt": "Which part is highlighted?", "target": "impeller", "choices": ["impeller", "pump-housing", "pump-motor"], "explanation": "The impeller is the small paddle wheel that sits inside the pump housing." },
+    { "id": "id-filter", "kind": "identify-part", "difficulty": 1, "prompt": "Which part is highlighted?", "target": "debris-filter", "choices": ["debris-filter", "sump-hose", "drain-hose"], "explanation": "The debris filter is the screw-in plug at the front of the pump." },
+    { "id": "id-pressure-switch", "kind": "identify-part", "difficulty": 2, "prompt": "Which part is highlighted?", "target": "pressure-switch", "choices": ["pressure-switch", "control-board", "pressure-tube"], "explanation": "The pressure switch is the small sensor box that the air tube plugs into." },
+    { "id": "does-spin-water", "kind": "which-part-does", "difficulty": 1, "prompt": "Which part spins to push water towards the drain hose?", "answer": "impeller", "distractors": ["pump-motor", "debris-filter"], "explanation": "The motor provides the turning force, but the impeller's vanes are what actually move the water." },
+    { "id": "does-sense-level", "kind": "which-part-does", "difficulty": 2, "prompt": "Which part tells the control board how full the tub is?", "answer": "pressure-switch", "distractors": ["pump-motor", "sump-hose"], "explanation": "It converts air pressure from the tube into an electrical signal." },
+    { "id": "does-switch-power", "kind": "which-part-does", "difficulty": 2, "prompt": "Which part switches mains power to the pump motor?", "answer": "control-board", "distractors": ["pressure-switch", "pump-housing"] },
+    { "id": "does-catch-coins", "kind": "which-part-does", "difficulty": 1, "prompt": "Which part catches coins and buttons before they reach the pump?", "answer": "debris-filter", "distractors": ["drain-hose", "impeller"] },
+    { "id": "does-carry-out", "kind": "which-part-does", "difficulty": 1, "prompt": "Which part carries pumped water to the household drain?", "answer": "drain-hose", "distractors": ["sump-hose", "pressure-tube"], "explanation": "The sump hose feeds the pump; the drain hose takes water away from it." },
+    { "id": "symptom-wont-drain", "kind": "symptom-suspects", "status": "later", "difficulty": 3, "symptom": "The drum stays full of water at the end of the cycle and the pump hums.", "suspects": ["debris-filter", "impeller", "drain-hose", "pump-motor"], "explanation": "A hum with no water movement usually means something is blocking or jamming the impeller." }
+  ]
+}
