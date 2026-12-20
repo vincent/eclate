@@ -1,4 +1,4 @@
-import type { Machine } from '../../schema';
+import type { Machine } from '../../machine/types';
 import type { Store } from '../store';
 
 export function mountPanel(el: HTMLElement, machine: Machine, store: Store, onFocus: (id: string) => void): void {
@@ -20,10 +20,14 @@ export function mountPanel(el: HTMLElement, machine: Machine, store: Store, onFo
     const hw = document.createElement('p'); hw.textContent = p.howItWorks;
     const ch = document.createElement('h3'); ch.textContent = 'Connected to';
     const box = document.createElement('div'); box.className = 'conn';
-    for (const id of p.connections) {
+    const seen = new Set<string>();
+    for (const c of machine.connections) {
+      const id = c.from === p.id ? c.to : c.to === p.id ? c.from : null;
+      if (!id || seen.has(id)) continue;
       const q = byId.get(id); if (!q) continue;
+      seen.add(id);
       const b = document.createElement('button');
-      b.textContent = q.name; b.dataset.part = id;
+      b.textContent = q.name; b.dataset.part = id; b.title = `${c.type}: ${c.label}`;
       b.onclick = () => { store.set('selectedId', id); onFocus(id); };
       box.append(b);
     }

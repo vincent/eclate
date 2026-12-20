@@ -1,4 +1,5 @@
-import { validateMachine, type Machine } from '../schema';
+import { validateMachine } from '../machine/validate';
+import type { Machine } from '../machine/types';
 import { loadModel } from './loadModel';
 import { Viewer } from './Viewer';
 import { mountPanel } from './ui/panel';
@@ -12,13 +13,13 @@ function showError(msg: string): void {
 
 async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
-  const id = params.get('machine') ?? 'demo';
-  const base = new URL(`machines/${id}/`, new URL(import.meta.env.BASE_URL, location.href)).href;
+  const id = params.get('machine') ?? 'drain-pump';
+  const base = new URL(`${id}/`, new URL(import.meta.env.BASE_URL, location.href)).href;
   const res = await fetch(base + 'machine.json');
   if (!res.ok) throw new Error(`Cannot load machine "${id}" (${res.status})`);
   const machine = (await res.json()) as Machine;
-  const errs = validateMachine(machine);
-  if (errs.length) throw new Error('Invalid machine data:\n' + errs.join('\n'));
+  const errs = validateMachine(machine).filter((i) => i.severity === 'error');
+  if (errs.length) throw new Error('Invalid machine data:\n' + errs.map((i) => `${i.code}: ${i.message}`).join('\n'));
   const model = await loadModel(machine, base);
 
   const canvas = document.createElement('canvas');
@@ -30,6 +31,7 @@ async function boot(): Promise<void> {
   if (params.has('debug')) {
     (window as unknown as Record<string, unknown>).__partlab = {
       viewer,
+      machine,
       screen: (pid: string) => viewer.partScreen(pid),
       center: (pid: string) => viewer.partCenter(pid).toArray(),
       get selected() { return viewer.store.state.selectedId; },

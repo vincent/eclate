@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Machine } from '../schema';
+import type { Machine } from '../machine/types';
 import type { Store } from './store';
 
 const BASE = new THREE.Color(0x88aacc);

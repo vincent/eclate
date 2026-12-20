@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import type { Machine } from '../schema';
+import type { Machine } from '../machine/types';
 import type { LoadedModel } from './loadModel';
 import { Store } from './store';
 import { partPosition, Tween } from './explode';

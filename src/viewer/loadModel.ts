@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Machine } from '../schema';
+import type { Machine } from '../machine/types';
 import { buildPlaceholder } from './placeholder';
 
 export interface LoadedModel {

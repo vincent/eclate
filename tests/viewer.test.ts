@@ -2,11 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { partPosition, Tween, clamp01 } from '../src/viewer/explode';
 import { isClick } from '../src/viewer/selection';
 import { Store } from '../src/viewer/store';
-import { validateMachine, type Machine } from '../src/schema';
+import { validateMachine } from '../src/machine/validate';
+import type { Machine } from '../src/machine/types';
 import { buildPlaceholder } from '../src/viewer/placeholder';
-import demo from '../public/machines/demo/machine.json';
+import sample from '../machines/drain-pump/machine.json';
 
-const machine = demo as Machine;
+const machine = sample as unknown as Machine;
 
 describe('explode', () => {
   it('interpolates and clamps', () => {
@@ -38,11 +39,11 @@ describe('store', () => {
   });
 });
 
-describe('schema stub', () => {
-  it('demo is valid', () => expect(validateMachine(machine)).toEqual([]));
-  it('reports bad refs', () => {
-    const bad = { ...machine, connections: [{ from: 'x', to: 'frame' }] };
-    expect(validateMachine(bad)).toHaveLength(1);
+describe('real schema', () => {
+  it('sample machine has no errors', () => expect(validateMachine(machine).filter((i) => i.severity === 'error')).toEqual([]));
+  it('reports dangling refs', () => {
+    const bad = { ...machine, connections: [{ ...machine.connections[0], from: 'nope' }] };
+    expect(validateMachine(bad).some((i) => i.code === 'DANGLING_REF')).toBe(true);
   });
 });
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Machine } from '../schema';
+import type { Machine } from '../machine/types';
 
 /** Deterministic placeholder model: one named box per part, laid out on a ring. */
 export function buildPlaceholder(machine: Machine): THREE.Group {
