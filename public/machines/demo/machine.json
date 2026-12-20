@@ -1,0 +1,135 @@
+{
+ "id": "demo",
+ "name": "Demo machine",
+ "model": "procedural:demo",
+ "parts": [
+  {
+   "id": "frame",
+   "name": "Frame",
+   "summary": "Steel housing that holds everything.",
+   "howItWorks": "Frame works by doing its job in the machine. (placeholder text)",
+   "mesh": "mesh_frame",
+   "explode": [
+    0,
+    -0.8,
+    0
+   ],
+   "connections": [
+    "motor",
+    "door"
+   ]
+  },
+  {
+   "id": "motor",
+   "name": "Motor",
+   "summary": "Converts electric power to rotation.",
+   "howItWorks": "Motor works by doing its job in the machine. (placeholder text)",
+   "mesh": "mesh_motor",
+   "explode": [
+    -1.6,
+    0.4,
+    0
+   ],
+   "connections": [
+    "frame",
+    "pump",
+    "belt"
+   ]
+  },
+  {
+   "id": "belt",
+   "name": "Drive belt",
+   "summary": "Transfers rotation from motor to pump.",
+   "howItWorks": "Drive belt works by doing its job in the machine. (placeholder text)",
+   "mesh": "mesh_belt",
+   "explode": [
+    -1.6,
+    1.4,
+    0
+   ],
+   "connections": [
+    "motor",
+    "pump"
+   ]
+  },
+  {
+   "id": "pump",
+   "name": "Pump",
+   "summary": "Moves water through the circuit.",
+   "howItWorks": "Pump works by doing its job in the machine. (placeholder text)",
+   "mesh": "mesh_pump",
+   "explode": [
+    1.6,
+    0.4,
+    0
+   ],
+   "connections": [
+    "motor",
+    "belt",
+    "valve"
+   ]
+  },
+  {
+   "id": "valve",
+   "name": "Valve",
+   "summary": "Opens or closes the water path.",
+   "howItWorks": "Valve works by doing its job in the machine. (placeholder text)",
+   "mesh": "mesh_valve",
+   "explode": [
+    1.6,
+    1.4,
+    0
+   ],
+   "connections": [
+    "pump"
+   ]
+  },
+  {
+   "id": "door",
+   "name": "Door",
+   "summary": "Gives access to the interior.",
+   "howItWorks": "Door works by doing its job in the machine. (placeholder text)",
+   "mesh": "mesh_door",
+   "explode": [
+    0,
+    0.2,
+    1.8
+   ],
+   "connections": [
+    "frame"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "from": "frame",
+   "to": "motor",
+   "kind": "mechanical"
+  },
+  {
+   "from": "frame",
+   "to": "door",
+   "kind": "mechanical"
+  },
+  {
+   "from": "motor",
+   "to": "pump",
+   "kind": "mechanical"
+  },
+  {
+   "from": "motor",
+   "to": "belt",
+   "kind": "mechanical"
+  },
+  {
+   "from": "belt",
+   "to": "pump",
+   "kind": "mechanical"
+  },
+  {
+   "from": "pump",
+   "to": "valve",
+   "kind": "mechanical"
+  }
+ ]
+}
