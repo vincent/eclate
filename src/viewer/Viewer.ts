@@ -75,6 +75,9 @@ export class Viewer {
     this.invalidate();
   }
 
+  /** Quiz feedback: briefly tint a part green/red. */
+  flashPart(id: string, kind: 'ok' | 'bad'): void { this.selection.flash(id, kind); }
+
   resetView(): void {
     this.camera.position.copy(this.home.pos);
     this.controls.target.copy(this.home.target);

@@ -4,6 +4,8 @@ import { loadModel } from './loadModel';
 import { Viewer } from './Viewer';
 import { mountPanel } from './ui/panel';
 import { mountControls } from './ui/controls';
+import { toQuizMachine } from '../quiz/model';
+import { mountQuiz } from '../quiz/ui/panel';
 
 const $ = (id: string) => document.getElementById(id)!;
 
@@ -28,9 +30,17 @@ async function boot(): Promise<void> {
   mountPanel($('panel'), machine, viewer.store, (pid) => viewer.focusPart(pid));
   mountControls($('controls'), viewer);
 
+  const panelEl = $('panel');
+  const quizBtn = document.createElement('button');
+  quizBtn.id = 'btn-quiz'; quizBtn.textContent = 'Quiz';
+  $('controls').append(quizBtn);
+  const quiz = mountQuiz($('quiz'), toQuizMachine(machine), viewer, undefined, () => { panelEl.hidden = false; quizBtn.disabled = false; });
+  quizBtn.onclick = () => { panelEl.hidden = true; quizBtn.disabled = true; quiz.open(); };
+
   if (params.has('debug')) {
     (window as unknown as Record<string, unknown>).__partlab = {
       viewer,
+      quiz,
       machine,
       screen: (pid: string) => viewer.partScreen(pid),
       center: (pid: string) => viewer.partCenter(pid).toArray(),

@@ -4,6 +4,7 @@ import type { Store } from '../store';
 export function mountPanel(el: HTMLElement, machine: Machine, store: Store, onFocus: (id: string) => void): void {
   const byId = new Map(machine.parts.map((p) => [p.id, p]));
   const render = (): void => {
+    if (store.state.quiz) { el.replaceChildren(); return; } // never leak answers during a quiz
     const p = store.state.selectedId ? byId.get(store.state.selectedId) : undefined;
     el.replaceChildren();
     const h = document.createElement('h2');
@@ -33,6 +34,6 @@ export function mountPanel(el: HTMLElement, machine: Machine, store: Store, onFo
     }
     el.append(h, s, hw, ch, box);
   };
-  store.on((_s, k) => { if (k === 'selectedId') render(); });
+  store.on((_s, k) => { if (k === 'selectedId' || k === 'quiz') render(); });
   render();
 }

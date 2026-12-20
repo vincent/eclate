@@ -11,6 +11,8 @@ export function isClick(dx: number, dy: number, touch: boolean): boolean {
 const HOVER = new THREE.Color(0x335577);
 const SELECT = new THREE.Color(0x3377bb);
 const NONE = new THREE.Color(0x000000);
+const FLASH = { ok: new THREE.Color(0x22aa55), bad: new THREE.Color(0xcc3333) };
+export const FLASH_MS = 600;
 
 export class Selection {
   private ray = new THREE.Raycaster();
@@ -18,6 +20,8 @@ export class Selection {
   private down: { x: number; y: number } | null = null;
   private meshes: THREE.Mesh[] = [];
   private byPart = new Map<string, THREE.Mesh[]>();
+  private flashes = new Map<string, 'ok' | 'bad'>();
+  private timers = new Set<ReturnType<typeof setTimeout>>();
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -40,7 +44,18 @@ export class Selection {
     store.on((_s, k) => { if (k === 'selectedId' || k === 'hoveredId') this.refresh(); });
   }
 
+  /** Temporarily tint a part green (ok) or red (bad). */
+  flash(id: string, kind: 'ok' | 'bad'): void {
+    if (!this.byPart.has(id)) return;
+    this.flashes.set(id, kind);
+    this.refresh();
+    const t = setTimeout(() => { this.timers.delete(t); this.flashes.delete(id); this.refresh(); }, FLASH_MS);
+    this.timers.add(t);
+  }
+
   dispose(): void {
+    for (const t of this.timers) clearTimeout(t);
+    this.timers.clear();
     this.canvas.removeEventListener('pointerdown', this.onDown);
     this.canvas.removeEventListener('pointerup', this.onUp);
     this.canvas.removeEventListener('pointermove', this.onMove);
@@ -71,7 +86,8 @@ export class Selection {
   private refresh(): void {
     const { selectedId, hoveredId } = this.store.state;
     for (const [id, ms] of this.byPart) {
-      const c = id === selectedId ? SELECT : id === hoveredId ? HOVER : NONE;
+      const f = this.flashes.get(id);
+      const c = f ? FLASH[f] : id === selectedId ? SELECT : id === hoveredId ? HOVER : NONE;
       const dim = selectedId !== null && id !== selectedId;
       for (const m of ms) for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {
         const s = mat as THREE.MeshStandardMaterial;
