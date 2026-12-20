@@ -1,0 +1,34 @@
+import type { Machine } from '../../schema';
+import type { Store } from '../store';
+
+export function mountPanel(el: HTMLElement, machine: Machine, store: Store, onFocus: (id: string) => void): void {
+  const byId = new Map(machine.parts.map((p) => [p.id, p]));
+  const render = (): void => {
+    const p = store.state.selectedId ? byId.get(store.state.selectedId) : undefined;
+    el.replaceChildren();
+    const h = document.createElement('h2');
+    if (!p) {
+      h.textContent = machine.name;
+      const t = document.createElement('p');
+      t.textContent = 'Tap or click a part to learn about it.';
+      el.append(h, t);
+      return;
+    }
+    h.textContent = p.name;
+    h.dataset.testid = 'part-name';
+    const s = document.createElement('p'); s.textContent = p.summary;
+    const hw = document.createElement('p'); hw.textContent = p.howItWorks;
+    const ch = document.createElement('h3'); ch.textContent = 'Connected to';
+    const box = document.createElement('div'); box.className = 'conn';
+    for (const id of p.connections) {
+      const q = byId.get(id); if (!q) continue;
+      const b = document.createElement('button');
+      b.textContent = q.name; b.dataset.part = id;
+      b.onclick = () => { store.set('selectedId', id); onFocus(id); };
+      box.append(b);
+    }
+    el.append(h, s, hw, ch, box);
+  };
+  store.on((_s, k) => { if (k === 'selectedId') render(); });
+  render();
+}

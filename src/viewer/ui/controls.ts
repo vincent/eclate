@@ -1,0 +1,21 @@
+import type { Viewer } from '../Viewer';
+
+export function mountControls(el: HTMLElement, v: Viewer): void {
+  el.innerHTML = `
+   <button id="btn-explode">Explode</button>
+   <input id="slider" type="range" min="0" max="1" step="0.01" value="0" aria-label="Explode">
+   <label><input id="lines" type="checkbox"> Connections</label>
+   <button id="btn-reset">Reset view</button>`;
+  const q = <T extends HTMLElement>(s: string) => el.querySelector<T>(s)!;
+  const slider = q<HTMLInputElement>('#slider');
+  const btn = q<HTMLButtonElement>('#btn-explode');
+  slider.oninput = () => v.setExplode(parseFloat(slider.value));
+  btn.onclick = () => v.explodeTo(v.store.state.explode > 0.5 ? 0 : 1);
+  q<HTMLInputElement>('#lines').onchange = (e) => v.store.set('showLines', (e.target as HTMLInputElement).checked);
+  q('#btn-reset').onclick = () => v.resetView();
+  v.store.on((s, k) => {
+    if (k !== 'explode') return;
+    slider.value = String(s.explode);
+    btn.textContent = s.explode > 0.5 ? 'Assemble' : 'Explode';
+  });
+}
