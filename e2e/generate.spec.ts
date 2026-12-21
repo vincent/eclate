@@ -1,0 +1,111 @@
+import { rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { test, expect } from '@playwright/test';
+
+// Dev-only feature: runs against the dev server on :4174, which uses a fake claude (see playwright.config.ts).
+// The fake copies machines/drain-pump to machines/<id>; each test removes what it created.
+test.use({ baseURL: 'http://localhost:4174' });
+test.describe.configure({ mode: 'serial' });
+
+const created = (id: string) => join(import.meta.dirname, '..', 'machines', id);
+
+test('upload a pdf, watch steps, open the generated machine', async ({ page }, info) => {
+  const id = `e2e-gen-${info.project.name}`;
+  test.info().annotations.push({ type: 'note', description: 'writes machines/' + id });
+  try {
+    await page.goto('/?machine=drain-pump&debug');
+    await page.waitForFunction(() => (window as any).__partlab);
+    await page.locator('#btn-generate').click();
+    const dlg = page.locator('#gen-dlg');
+    await expect(dlg).toBeVisible();
+    await dlg.locator('input[type=file]').setInputFiles({ name: 'Service Manual.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 fake') });
+    await expect(dlg.locator('input[name=id]')).toHaveValue('service-manual'); // suggested from the file name
+    await dlg.locator('input[name=id]').fill(id);
+    await dlg.getByRole('button', { name: 'Generate' }).click();
+
+    await expect(dlg.locator('li', { hasText: 'Building the model in Blender' })).toBeVisible();
+    await expect(dlg.getByText('OK: Machine generated and validated.')).toBeVisible({ timeout: 20000 });
+    await expect(dlg.locator('pre').first()).toContainText('Parts:');
+    await expect(dlg.getByText('$0.42')).toHaveCount(0); // cost is shown only while running
+    const open = dlg.getByRole('link', { name: 'Open machine' });
+    await open.click();
+    await expect(page).toHaveURL(new RegExp(`machine=${id}$`));
+    await expect(page.locator('#btn-explode')).toBeVisible(); // viewer mounted = machine.json + model.glb loaded and valid
+    await expect(page.locator('#error')).toBeHidden();
+  } finally {
+    rmSync(created(id), { recursive: true, force: true });
+  }
+});
+
+test('rejects bad input and can cancel a running job', async ({ page }, info) => {
+  const id = `slow-${info.project.name}`;
+  try {
+    await page.goto('/?machine=drain-pump');
+    await page.locator('#btn-generate').click();
+    const dlg = page.locator('#gen-dlg');
+    await dlg.locator('input[name=id]').fill('drain-pump'); // exists
+    await dlg.locator('input[type=url]').fill('https://example.com/manual');
+    await dlg.getByRole('button', { name: 'Generate' }).click();
+    await expect(dlg.locator('.warn')).toContainText('already exists');
+
+    await dlg.locator('input[name=id]').fill(id);
+    await dlg.getByRole('button', { name: 'Generate' }).click();
+    await expect(dlg.getByText('Working…')).toBeVisible();
+    await expect(page.locator('#btn-generate')).toHaveClass(/busy/);
+    await dlg.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dlg.getByText('CANCELLED')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('#btn-generate')).not.toHaveClass(/busy/);
+  } finally {
+    rmSync(created(id), { recursive: true, force: true });
+  }
+});
+
+test('reload mid-run reattaches to the running job', async ({ page }, info) => {
+  const id = `slow-reload-${info.project.name}`;
+  try {
+    await page.goto('/?machine=drain-pump');
+    await page.locator('#btn-generate').click();
+    const dlg = page.locator('#gen-dlg');
+    await dlg.locator('input[name=id]').fill(id);
+    await dlg.locator('input[type=url]').fill('https://example.com/manual');
+    await dlg.getByRole('button', { name: 'Generate' }).click();
+    await expect(dlg.locator('li', { hasText: 'Reading doc.pdf' })).toBeVisible();
+
+    await page.reload();
+    await expect(page.locator('#btn-generate')).toHaveClass(/busy/); // pulses, dialog not forced open
+    await expect(dlg).toBeHidden();
+    await page.locator('#btn-generate').click();
+    await expect(dlg.getByText('Working…')).toBeVisible();
+    await expect(dlg.locator('li', { hasText: 'Reading doc.pdf' })).toBeVisible(); // history replayed
+    await dlg.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dlg.getByText('CANCELLED')).toBeVisible({ timeout: 15000 });
+  } finally {
+    rmSync(created(id), { recursive: true, force: true });
+  }
+});
+
+test('reload after finish shows the result once, then the form', async ({ page }, info) => {
+  const id = `e2e-gen-done-${info.project.name}`;
+  try {
+    await page.goto('/?machine=drain-pump');
+    await page.locator('#btn-generate').click();
+    const dlg = page.locator('#gen-dlg');
+    await dlg.locator('input[name=id]').fill(id);
+    await dlg.locator('input[type=url]').fill('https://example.com/manual');
+    await dlg.getByRole('button', { name: 'Generate' }).click();
+    await expect(dlg.getByText('OK: Machine generated and validated.')).toBeVisible({ timeout: 20000 });
+
+    await page.reload();
+    await expect(dlg).toBeVisible(); // opened on its own: the result was never acknowledged
+    await expect(dlg.getByText('OK: Machine generated and validated.')).toBeVisible();
+    await expect(dlg.getByRole('link', { name: 'Open machine' })).toBeVisible();
+    await dlg.getByRole('button', { name: 'Close' }).click();
+
+    await page.reload();
+    await expect(dlg).toBeHidden();
+    await page.locator('#btn-generate').click();
+    await expect(dlg.locator('input[name=id]')).toBeVisible(); // acknowledged: plain form again
+  } finally {
+    rmSync(created(id), { recursive: true, force: true });
+  }
+});

@@ -4,10 +4,11 @@ Educational web game: explode a 3D machine, learn each part, take quizzes. Stati
 
 ## Commands
 - `npm run dev`, then `/?machine=<id>` (default `drain-pump`). Add `&debug` to expose `window.__partlab`.
-- `npm run typecheck`, `npm test` (vitest), `npm run test:e2e` (Playwright; needs `npx playwright install chromium`).
+- `npm run typecheck`, `npm test` (vitest), `npm run test:e2e` (Playwright; needs `npx playwright install chromium`; also starts a dev server on :4174 with a fake claude).
 - `npm run validate:strict`: machine data, warnings fail.
 - `npm run gen:types`: regenerate types after a schema change.
 - `npm run build`.
+- `npm run generate -- <file|url>... --id <id>`: generate a machine with the local `claude` CLI and the `new-machine` skill. Same thing from the dev-server UI ("Generate machine" button, dev only). See `docs/authoring.md`.
 
 CI (`.github/workflows/ci.yml`) runs: gen:types with no diff, typecheck, validate:strict, test. It does not run e2e.
 
@@ -17,7 +18,8 @@ CI (`.github/workflows/ci.yml`) runs: gen:types with no diff, typecheck, validat
 - `src/machine/`: types, validation, glb reader.
 - `src/viewer/`: three.js scene, explode, selection, connections.
 - `src/quiz/`: questions, session, spaced repetition, storage. Reaches the viewer only through `ViewerPort` (`src/quiz/ports.ts`).
-- `scripts/`: validate, scaffold, and Blender `build-*.py` model generators.
+- `scripts/`: validate, scaffold, and Blender `build-*.py` model generators (shared helpers in `bpy_common.py`).
+- `scripts/generate/`: runner, dev-server plugin and CLI that drive `claude` + the `new-machine` skill. The UI is `src/viewer/ui/generate.ts`, loaded only when `import.meta.env.DEV`.
 - `tests/` unit tests, `e2e/` browser tests.
 
 ## Rules

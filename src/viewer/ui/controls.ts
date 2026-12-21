@@ -13,6 +13,8 @@ export function mountControls(el: HTMLElement, v: Viewer): void {
   btn.onclick = () => v.explodeTo(v.store.state.explode > 0.5 ? 0 : 1);
   q<HTMLInputElement>('#lines').onchange = (e) => v.store.set('showLines', (e.target as HTMLInputElement).checked);
   q('#btn-reset').onclick = () => v.resetView();
+  // Dev server only: the dialog and its /__generate API are not part of the production build.
+  if (import.meta.env.DEV) void import('./generate').then((m) => m.mountGenerate(el));
   v.store.on((s, k) => {
     if (k !== 'explode') return;
     slider.value = String(s.explode);
