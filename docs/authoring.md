@@ -9,12 +9,19 @@ A machine is a folder `machines/<id>/` with `model.glb` and `machine.json`. The 
 4. **Validate.** `npm run validate` (errors only fail) or `npm run validate:strict` (warnings fail too; used in CI). Warnings tell you what is missing: orphan parts, disconnected groups, parts no challenge uses, unmapped glb nodes, leftover TODOs.
 
 ## Fields
-- **part**: `id` (kebab-case, stable: used by connections/challenges), `name`, `summary` (what it is, 1-2 sentences), `howItWorks` (plain language), `mesh` (glTF node name, one part per node), `explode` (`[x,y,z]` offset in model units from assembled position; must not be all zero), optional `group`, `tags`.
+- **part**: `id` (kebab-case, stable: used by connections/challenges), `name`, `summary` (what it is, 1-2 sentences), `howItWorks` (plain language), `mesh` (glTF node name, one part per node), `explode` (`[x,y,z]` offset in model units from assembled position; must not be all zero), optional `group`, `tags`, `assembly`.
+- **assembly** (optional): `axis` (unit `[x,y,z]`, glTF Y-up: direction the part slides off), `order` (integer, 0 = first off), `parent` (part it is attached to; rides along with the parent's offset). The viewer ignores it and only reads `explode`; `npm run solve-explode` derives `explode` from it.
 - **connection**: `from`, `to`, `type` = `mechanical|electrical|fluid|gas|signal`, `direction` = `forward` (flows from→to) or `both`, `label` (<=60 chars).
 - **challenge** (`difficulty` 1-3, optional `explanation`):
   - `identify-part`: `prompt`, `target`, `choices` (must include target; the engine highlights the target).
   - `which-part-does`: `prompt`, `answer`, `distractors` (must not include answer).
   - `symptom-suspects`: reserved; requires `"status": "later"`, `symptom`, ranked `suspects`. Validated, ignored by the engine in v1.
+
+## Computing `explode` from `assembly`
+`npm run solve-explode -- machines/<id>/machine.json [--dry-run] [--gap 0.08]` reads every part's `assembly` and the model's bounding boxes (`readGlbBoxes`, `src/machine/glb.ts`) and rewrites `explode` in place (the file is re-serialised with 2-space indent). Parts without `assembly` keep their `explode`. It is deterministic and idempotent.
+- Parts are solved deepest first (highest `order`). Each slides along its `axis` until its box clears the swept volume (rest + exploded box) of every part solved before it, then keeps a gap (`--gap` x model diagonal). Parts removed earlier therefore end further out and nothing crosses another part while the slider moves.
+- Parts of one `group` with parallel axes get even spacing.
+- Boxes are axis-aligned: a hollow or L-shaped part counts as its full box, so distances can be larger than strictly needed. Give long thin parts their own `group` and axis rather than expecting a tight fit.
 
 ## Rule codes
 Errors: `SCHEMA`, `DUPLICATE_ID`, `DUPLICATE_MESH`, `ZERO_EXPLODE`, `DANGLING_REF`, `SELF_LOOP`, `CHOICES_MISSING_TARGET`, `DISTRACTOR_IS_ANSWER`, `MESH_NOT_IN_GLB`, `GLB_MISSING`, `ASSEMBLY_AXIS_NOT_UNIT`, `ASSEMBLY_PARENT_UNKNOWN`, `ASSEMBLY_CYCLE`.

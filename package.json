@@ -12,6 +12,7 @@
     "validate": "tsx scripts/validate-machines.ts",
     "validate:strict": "tsx scripts/validate-machines.ts --strict",
     "scaffold": "tsx scripts/scaffold-machine.ts",
+    "solve-explode": "tsx scripts/solve-explode.ts",
     "generate": "tsx scripts/generate/cli.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
