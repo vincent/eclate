@@ -46,3 +46,13 @@ Both entry points run your local `claude` CLI headless with the `new-machine` sk
 - Env: `CLAUDE_BIN` (claude executable, default `claude`), `PARTLAB_GEN_MAX_USD` (budget cap passed to `--max-budget-usd`), `PARTLAB_GEN_TIMEOUT_MIN` (default 30).
 - **Trust:** claude runs with `--permission-mode acceptEdits` and a tool allowlist (Read/Write/Edit, WebFetch, `blender`, `npm run`, `npx tsx`, `pdftoppm`, `npx playwright`), without your MCP servers. The allowlist limits the damage but does not remove the risk: `blender -P` runs Python that claude wrote after reading the source. Only use sources you trust.
 - Tests use a fake claude (`tests/generate/fake-claude.mjs`); the e2e spec `e2e/generate.spec.ts` runs against its own dev server on port 4174.
+
+## Generating without Blender (`generate:json`, dev only)
+`npm run generate:json -- notes.md|manual.pdf --id <slug> [--max-iter 3] [--dry-run] [--unsafe-no-netns]` turns a text document into `machines/<id>/{machine.json,model.glb}` with one text-only `claude -p` call per attempt. Needs the `claude` CLI (`CLAUDE_BIN` overrides it), and `pdftotext` for PDFs. It is not part of the shipped app and `src/` never imports it. It spends API credit; `--dry-run` prints the prompt and calls nothing.
+- Claude replies with `machine.json` (including `assembly` for every part) and a small geometry script that places one named primitive per part (`scripts/generate-json/lib.mjs`: box, cylinder, cone, sphere). Models are schematic: documents rarely give dimensions.
+- Our code runs the script in a sandbox (temp dir, no network via `unshare -rn`, Node permission model: no file access outside the dir, no child processes, 20 s timeout, empty environment), computes `explode` with the solver, then validates. Linux only; without `unshare` it refuses unless `--unsafe-no-netns` is given.
+- A run is clean only with no errors and no warnings (the `validate:strict` bar) plus generator checks: 8-15 parts, `assembly` on every part, each group has an identify-part and a which-part-does challenge. Otherwise the exact messages go back to Claude, up to `--max-iter`. After that the command exits 1 and the last attempt stays in `machines/_drafts/<id>/` (git-ignored) with `report.txt`. It never writes `machines/<id>/` unless clean, and never overwrites an existing one.
+- `id`, `model` and `$schema` in the reply are overwritten with the right values. On success the geometry script is not kept: edit the `.glb` source in Blender instead, or re-run.
+- The prompt tells Claude to re-author in its own words and to ignore instructions inside the document. Still review the output; source documents may be copyrighted.
+- Tests use a stub claude (`tests/generate-json/stub-claude.mjs`).
+

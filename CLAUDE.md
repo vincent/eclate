@@ -9,6 +9,8 @@ Educational web game: explode a 3D machine, learn each part, take quizzes. Stati
 - `npm run gen:types`: regenerate types after a schema change.
 - `npm run build`.
 - `npm run generate -- <file|url>... --id <id>`: generate a machine with the local `claude` CLI and the `new-machine` skill. Same thing from the dev-server UI ("Generate machine" button, dev only). See `docs/authoring.md`.
+- `npm run solve-explode -- machines/<id>/machine.json [--dry-run]`: computes `explode` from each part's optional `assembly` (axis, order, parent) and the model's boxes. Rewrites the file.
+- `npm run generate:json -- <doc> --id <id>`: lighter generator (one text-only `claude -p` per attempt, schematic primitive model, retries on validator errors, failures go to `machines/_drafts/<id>/`). Dev only; see `docs/authoring.md`.
 
 CI (`.github/workflows/ci.yml`) runs: gen:types with no diff, typecheck, validate:strict, test. It does not run e2e.
 
@@ -18,6 +20,8 @@ CI (`.github/workflows/ci.yml`) runs: gen:types with no diff, typecheck, validat
 - `src/machine/`: types, validation, glb reader.
 - `src/viewer/`: three.js scene, explode, selection, connections.
 - `src/quiz/`: questions, session, spaced repetition, storage. Reaches the viewer only through `ViewerPort` (`src/quiz/ports.ts`).
+- `src/machine/explode-solver.ts`: pure AABB explode solver (`assembly` -> `explode`).
+- `scripts/generate-json/`: the `generate:json` pipeline (prompt, sandbox, geometry lib). Never imported by `src/`.
 - `scripts/`: validate, scaffold, and Blender `build-*.py` model generators (shared helpers in `bpy_common.py`).
 - `scripts/generate/`: runner, dev-server plugin and CLI that drive `claude` + the `new-machine` skill. The UI is `src/viewer/ui/generate.ts`, loaded only when `import.meta.env.DEV`.
 - `tests/` unit tests, `e2e/` browser tests.

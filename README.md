@@ -4,3 +4,4 @@ Stack target: three.js, TypeScript, Vite, static site.
 
 ## Machine data
 See `docs/authoring.md`. Commands: `npm run validate[:strict]`, `npm run scaffold -- <model.glb>`, `npm run gen:types`, `npm test`.
+Dev-only generators (need the `claude` CLI, not part of the shipped app): `npm run generate` (agentic, Blender), `npm run generate:json -- <doc> --id <slug>` (text in, schematic model out), and `npm run solve-explode -- machines/<id>/machine.json` (computes `explode` from each part's `assembly`).

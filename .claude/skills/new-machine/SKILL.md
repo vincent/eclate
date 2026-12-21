@@ -29,12 +29,13 @@ If `machines/<id>/` already exists: interactive, stop and ask before overwriting
 
 ## 3. Data
 Write `machines/<id>/machine.json`:
-- Every part: `summary`, `howItWorks` (plain language), `group`, `explode`.
+- Every part: `summary`, `howItWorks` (plain language), `group`, `explode`, and `assembly` (`axis` unit vector in glTF coordinates, `order` removal order with 0 = first off, `parent` if it is mounted on another part). Rough `explode` values are fine: the solver recomputes them.
 - Connections with correct `type` and `direction`; labels must not name the answer.
 - Every part is the target or answer of at least one challenge.
 - Facts come from the sources. Keep a list of anything added from general knowledge.
 
 ## 4. Verify
+- `npm run solve-explode -- machines/<id>/machine.json` writes `explode` from each part's `assembly` and the model's bounding boxes (no overlaps, earlier-removed parts furthest out). Use `--dry-run` to see the changes first; it reformats the JSON file.
 - Render assembled and exploded views (`preview(...)` in `bpy_common.py`, run with `-- --preview <dir>`, dir outside the repo) and look at them. Fix hidden parts, overlapping exploded parts, and parts floating or wrongly intersecting when assembled.
 - `npm run validate:strict`: 0 errors, 0 warnings.
 - Interactive: open `/?machine=<id>` in the web viewer; screenshot assembled, exploded and one quiz question. If the Playwright browser is missing, run `npx playwright install chromium`. Put temporary specs and screenshots outside the repo's committed files and remove them afterwards.
