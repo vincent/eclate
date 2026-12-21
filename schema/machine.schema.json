@@ -33,7 +33,19 @@
         "mesh": { "type": "string", "minLength": 1, "description": "glTF node name." },
         "explode": { "$ref": "#/$defs/vec3", "description": "Offset in model units from the assembled position." },
         "group": { "type": "string", "description": "Optional sub-assembly label." },
+        "assembly": { "$ref": "#/$defs/assembly" },
         "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+    "assembly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["axis", "order"],
+      "description": "How the part comes off. Input for scripts/solve-explode.ts, which writes the resulting `explode`; the viewer only reads `explode`.",
+      "properties": {
+        "axis": { "$ref": "#/$defs/vec3", "description": "Unit vector: direction the part slides when removed." },
+        "order": { "type": "integer", "minimum": 0, "description": "Removal order, 0 = first off." },
+        "parent": { "$ref": "#/$defs/partRef", "description": "Part this one is attached to; it rides along with the parent's offset." }
       }
     },
     "connection": {

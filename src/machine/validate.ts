@@ -54,6 +54,42 @@ export function validateMachine(input: unknown, opts: ValidateOptions = {}): Iss
     if (!partIds.has(id)) issues.push(err('DANGLING_REF', `${what} references unknown part "${id}"`, path));
   };
 
+  // --- assembly ---
+  const byId = new Map(m.parts.map((p) => [p.id, p]));
+  const cycleReported = new Set<string>();
+  m.parts.forEach((p, i) => {
+    const a = p.assembly;
+    if (!a) return;
+    const at = `/parts/${i}/assembly`;
+    const len = Math.hypot(...a.axis);
+    if (Math.abs(len - 1) > 1e-3) issues.push(err('ASSEMBLY_AXIS_NOT_UNIT', `part "${p.id}": assembly.axis must be a unit vector (length is ${len.toFixed(3)})`, `${at}/axis`));
+    if (a.parent !== undefined) {
+      if (!partIds.has(a.parent)) issues.push(err('ASSEMBLY_PARENT_UNKNOWN', `part "${p.id}": assembly.parent references unknown part "${a.parent}"`, `${at}/parent`));
+      else {
+        // follow the chain; a cycle exists if it comes back to a part already on the chain
+        const chain: string[] = [p.id];
+        let cur = byId.get(a.parent);
+        while (cur && !chain.includes(cur.id)) {
+          chain.push(cur.id);
+          cur = cur.assembly?.parent ? byId.get(cur.assembly.parent) : undefined;
+        }
+        if (cur) {
+          const cycle = chain.slice(chain.indexOf(cur.id));
+          const key = [...cycle].sort().join('>');
+          if (!cycleReported.has(key)) {
+            cycleReported.add(key);
+            issues.push(err('ASSEMBLY_CYCLE', `assembly.parent cycle: ${[...cycle, cur.id].join(' -> ')}`, at));
+          }
+        }
+      }
+    }
+    const el = Math.hypot(...p.explode);
+    if (!a.parent && el > 0 && len > 0) {
+      const cos = (p.explode[0] * a.axis[0] + p.explode[1] * a.axis[1] + p.explode[2] * a.axis[2]) / (el * len);
+      if (cos < 0.99) issues.push(warn('EXPLODE_NOT_ALONG_AXIS', `part "${p.id}": explode [${p.explode.join(', ')}] is not along assembly.axis [${a.axis.join(', ')}]; run npm run solve-explode`, `/parts/${i}/explode`));
+    }
+  });
+
   m.connections.forEach((c, i) => {
     ref(c.from, `/connections/${i}/from`, `connection "${c.id}"`);
     ref(c.to, `/connections/${i}/to`, `connection "${c.id}"`);

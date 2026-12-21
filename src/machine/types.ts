@@ -13,6 +13,13 @@ export type Slug = string;
  * @maxItems 3
  */
 export type Vec3 = [number, number, number];
+/**
+ * Unit vector: direction the part slides when removed.
+ *
+ * @minItems 3
+ * @maxItems 3
+ */
+export type Vec31 = [number, number, number];
 export type Challenge = IdentifyPart | WhichPartDoes | SymptomSuspects;
 
 /**
@@ -58,7 +65,22 @@ export interface Part {
    * Optional sub-assembly label.
    */
   group?: string;
+  assembly?: Assembly;
   tags?: string[];
+}
+/**
+ * How the part comes off. Input for scripts/solve-explode.ts, which writes the resulting `explode`; the viewer only reads `explode`.
+ */
+export interface Assembly {
+  axis: Vec31;
+  /**
+   * Removal order, 0 = first off.
+   */
+  order: number;
+  /**
+   * Part this one is attached to; it rides along with the parent's offset.
+   */
+  parent?: string;
 }
 export interface Connection {
   id: Slug;
