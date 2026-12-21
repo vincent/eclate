@@ -54,3 +54,12 @@ describe('placeholder', () => {
     expect(g.children).toHaveLength(machine.parts.length);
   });
 });
+
+describe('traces', () => {
+  it('builds one rest->exploded segment per part', async () => {
+    const { traceSegments } = await import('../src/viewer/traces');
+    const s = traceSegments([[1, 2, 3], [0, 0, 0]], [[0.5, 0, -1], [0, 0.25, 0]]);
+    expect(Array.from(s)).toEqual([1, 2, 3, 1.5, 2, 2, 0, 0, 0, 0, 0.25, 0]);
+    expect(traceSegments([], [])).toHaveLength(0);
+  });
+});

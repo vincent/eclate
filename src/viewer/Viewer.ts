@@ -6,6 +6,7 @@ import { Store } from './store';
 import { partPosition, Tween } from './explode';
 import { Selection } from './selection';
 import { Connections } from './connections';
+import { Traces } from './traces';
 
 export class Viewer {
   readonly store = new Store();
@@ -14,6 +15,7 @@ export class Viewer {
   readonly camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
   readonly controls: OrbitControls;
   readonly connections: Connections;
+  readonly traces: Traces;
   private selection: Selection;
   private explodeTween = new Tween(0);
   private focusTween = new Tween(0);
@@ -41,11 +43,14 @@ export class Viewer {
 
     this.connections = new Connections(machine, model.nodes, this.store);
     this.scene.add(this.connections.object);
+    this.traces = new Traces(machine, model.nodes);
+    this.scene.add(this.traces.object);
     this.selection = new Selection(canvas, this.camera, model.root, this.store, this.invalidate);
 
     this.store.on((s, k) => {
       if (k === 'explode') this.applyExplode(s.explode);
       if (k === 'showLines') { this.connections.object.visible = s.showLines; this.invalidate(); }
+      if (k === 'showTraces') { this.traces.object.visible = s.showTraces; this.invalidate(); }
       if (k === 'selectedId') { this.connections.recolor(); this.invalidate(); }
     });
 
@@ -140,6 +145,7 @@ export class Viewer {
       for (const mat of Array.isArray(m.material) ? m.material : [m.material]) mat.dispose();
     });
     this.connections.object.geometry.dispose();
+    this.traces.dispose();
     this.renderer.dispose();
   }
 }
