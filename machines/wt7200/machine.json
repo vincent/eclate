@@ -1,0 +1,442 @@
+{
+  "$schema": "../../schema/machine.schema.json",
+  "schemaVersion": 1,
+  "id": "wt7200",
+  "name": "Top-load washing machine (WT7200)",
+  "lang": "en",
+  "model": "model.glb",
+  "parts": [
+    {
+      "id": "cabinet",
+      "name": "Cabinet",
+      "mesh": "Cabinet",
+      "explode": [
+        -1.0,
+        0,
+        0
+      ],
+      "group": "structure",
+      "summary": "The steel outer box on levelling feet that supports everything inside.",
+      "howItWorks": "The tub assembly hangs from the cabinet's top corners instead of being bolted to it. The adjustable feet level the machine so it spins without walking."
+    },
+    {
+      "id": "top-cover",
+      "name": "Top cover",
+      "mesh": "TopCover",
+      "explode": [
+        0,
+        1.2,
+        0
+      ],
+      "group": "structure",
+      "summary": "The plastic deck that closes the top of the cabinet and frames the loading opening.",
+      "howItWorks": "It sits on the cabinet and carries the lid, the console and the water inlet parts. Its round opening guides laundry into the drum."
+    },
+    {
+      "id": "lid",
+      "name": "Lid",
+      "mesh": "Lid",
+      "explode": [
+        0,
+        1.45,
+        0.45
+      ],
+      "group": "structure",
+      "summary": "The hinged glass door on top of the washer.",
+      "howItWorks": "You open it to load laundry. A lid lock and sensor keep it shut during spinning, so nobody can reach a fast-turning drum."
+    },
+    {
+      "id": "control-panel",
+      "name": "Control panel",
+      "mesh": "ControlPanel",
+      "explode": [
+        0,
+        1.4,
+        -0.35
+      ],
+      "group": "electronics",
+      "summary": "The rear console with the cycle dial, buttons and the electronic control board behind them.",
+      "howItWorks": "The board reads your selection, then switches the inlet valve, motor and drain pump on and off in the right order."
+    },
+    {
+      "id": "inlet-valve",
+      "name": "Water inlet valve",
+      "mesh": "InletValve",
+      "explode": [
+        0.8,
+        0.7,
+        -0.2
+      ],
+      "group": "water",
+      "summary": "Two electrically operated taps, one for hot water and one for cold.",
+      "howItWorks": "When the board powers a solenoid coil, it lifts a plunger and lets household water pressure push water into the machine. Without power, a spring closes it."
+    },
+    {
+      "id": "pulsator",
+      "name": "Wash plate",
+      "mesh": "Pulsator",
+      "explode": [
+        0,
+        1.45,
+        0
+      ],
+      "group": "drum",
+      "summary": "The finned disc at the bottom of the drum that moves the laundry around.",
+      "howItWorks": "It turns back and forth during washing. Its curved fins push water and clothes so that they rub and roll over each other."
+    },
+    {
+      "id": "inner-drum",
+      "name": "Inner drum",
+      "mesh": "InnerDrum",
+      "explode": [
+        0,
+        0.85,
+        0
+      ],
+      "group": "drum",
+      "summary": "The perforated stainless steel basket that holds the laundry.",
+      "howItWorks": "Water passes freely through its holes. During the spin it turns fast, and water is flung out of the clothes through the holes into the outer tub."
+    },
+    {
+      "id": "outer-tub",
+      "name": "Outer tub",
+      "mesh": "OuterTub",
+      "explode": [
+        0,
+        0.35,
+        0
+      ],
+      "group": "drum",
+      "summary": "The watertight plastic vessel around the inner drum that holds the wash water.",
+      "howItWorks": "It stays still while the drum turns inside it. A splash cover on top stops water escaping and an outlet at the bottom feeds the drain pump."
+    },
+    {
+      "id": "suspension-rods",
+      "name": "Suspension rods",
+      "mesh": "SuspensionRods",
+      "explode": [
+        0.85,
+        0.25,
+        0
+      ],
+      "group": "structure",
+      "summary": "Four spring-loaded rods that hang the tub from the corners of the cabinet.",
+      "howItWorks": "The tub swings a little on the rods. Springs and friction dampers absorb vibration when the load is unbalanced."
+    },
+    {
+      "id": "gearbox",
+      "name": "Gearbox and clutch",
+      "mesh": "Gearbox",
+      "explode": [
+        0,
+        -0.15,
+        0.85
+      ],
+      "group": "drive",
+      "summary": "The shaft assembly under the tub that couples the motor to the wash plate and drum.",
+      "howItWorks": "A clutch selects what turns: only the wash plate for washing, or the wash plate and drum together for spinning."
+    },
+    {
+      "id": "drive-motor",
+      "name": "Drive motor",
+      "mesh": "DriveMotor",
+      "explode": [
+        0,
+        -0.55,
+        0
+      ],
+      "group": "drive",
+      "summary": "A flat direct-drive motor mounted on the shaft under the tub, with no belt.",
+      "howItWorks": "The control board energises the copper coils of the fixed stator in sequence. This pulls the magnets of the rotor round, at a speed and direction the board chooses."
+    },
+    {
+      "id": "drain-pump",
+      "name": "Drain pump",
+      "mesh": "DrainPump",
+      "explode": [
+        0.7,
+        -0.1,
+        0.55
+      ],
+      "group": "water",
+      "summary": "A small electric pump that empties the tub.",
+      "howItWorks": "A short hose brings water down from the tub. The pump motor spins an impeller that pushes the water out into the drain hose."
+    },
+    {
+      "id": "drain-hose",
+      "name": "Drain hose",
+      "mesh": "DrainHose",
+      "explode": [
+        0.65,
+        0.15,
+        -0.75
+      ],
+      "group": "water",
+      "summary": "The hose that carries pumped water to the household drain.",
+      "howItWorks": "It rises high before going into the standpipe. The loop stops water from siphoning out of the tub on its own."
+    }
+  ],
+  "connections": [
+    {
+      "id": "panel-valve",
+      "from": "control-panel",
+      "to": "inlet-valve",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Power to fill with water"
+    },
+    {
+      "id": "panel-motor",
+      "from": "control-panel",
+      "to": "drive-motor",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Power to wash and spin"
+    },
+    {
+      "id": "panel-pump",
+      "from": "control-panel",
+      "to": "drain-pump",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Power to empty the tub"
+    },
+    {
+      "id": "valve-tub",
+      "from": "inlet-valve",
+      "to": "outer-tub",
+      "type": "fluid",
+      "direction": "forward",
+      "label": "Clean water fills the tub"
+    },
+    {
+      "id": "tub-pump",
+      "from": "outer-tub",
+      "to": "drain-pump",
+      "type": "fluid",
+      "direction": "forward",
+      "label": "Dirty water leaves the bottom"
+    },
+    {
+      "id": "pump-hose",
+      "from": "drain-pump",
+      "to": "drain-hose",
+      "type": "fluid",
+      "direction": "forward",
+      "label": "Pumped water to the house drain"
+    },
+    {
+      "id": "motor-gearbox",
+      "from": "drive-motor",
+      "to": "gearbox",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Rotor turns the input shaft"
+    },
+    {
+      "id": "gearbox-plate",
+      "from": "gearbox",
+      "to": "pulsator",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Back-and-forth wash motion"
+    },
+    {
+      "id": "gearbox-drum",
+      "from": "gearbox",
+      "to": "inner-drum",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Fast spin motion"
+    },
+    {
+      "id": "rods-tub",
+      "from": "suspension-rods",
+      "to": "outer-tub",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Hang and damp the tub"
+    },
+    {
+      "id": "rods-cabinet",
+      "from": "suspension-rods",
+      "to": "cabinet",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Rods hook onto the top corners"
+    },
+    {
+      "id": "cover-cabinet",
+      "from": "top-cover",
+      "to": "cabinet",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Deck closes the box"
+    },
+    {
+      "id": "lid-cover",
+      "from": "lid",
+      "to": "top-cover",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Hinged on the deck"
+    },
+    {
+      "id": "panel-cover",
+      "from": "control-panel",
+      "to": "top-cover",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Console mounted on the deck"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "does-fill",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part lets water into the machine?",
+      "answer": "inlet-valve",
+      "distractors": [
+        "drain-pump",
+        "drain-hose"
+      ]
+    },
+    {
+      "id": "does-empty",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part pushes the dirty water out of the tub?",
+      "answer": "drain-pump",
+      "distractors": [
+        "inlet-valve",
+        "gearbox"
+      ]
+    },
+    {
+      "id": "does-move-laundry",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part moves the clothes around during washing?",
+      "answer": "pulsator",
+      "distractors": [
+        "outer-tub",
+        "lid"
+      ]
+    },
+    {
+      "id": "does-hold-laundry",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part holds the laundry and spins the water out of it?",
+      "answer": "inner-drum",
+      "distractors": [
+        "outer-tub",
+        "cabinet"
+      ]
+    },
+    {
+      "id": "does-hold-water",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part holds the wash water and stays still?",
+      "answer": "outer-tub",
+      "distractors": [
+        "inner-drum",
+        "cabinet"
+      ]
+    },
+    {
+      "id": "does-damp",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part absorbs vibration when the load is unbalanced?",
+      "answer": "suspension-rods",
+      "distractors": [
+        "gearbox",
+        "top-cover"
+      ]
+    },
+    {
+      "id": "does-select-drive",
+      "kind": "which-part-does",
+      "difficulty": 3,
+      "prompt": "Which part decides whether the drum turns along with the wash plate?",
+      "answer": "gearbox",
+      "distractors": [
+        "drive-motor",
+        "pulsator"
+      ]
+    },
+    {
+      "id": "does-turn",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part creates the turning force for washing and spinning?",
+      "answer": "drive-motor",
+      "distractors": [
+        "gearbox",
+        "drain-pump"
+      ]
+    },
+    {
+      "id": "does-sequence",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part switches the other components on in the right order?",
+      "answer": "control-panel",
+      "distractors": [
+        "inlet-valve",
+        "drive-motor"
+      ]
+    },
+    {
+      "id": "id-cabinet",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "Which part is highlighted?",
+      "target": "cabinet",
+      "choices": [
+        "cabinet",
+        "top-cover",
+        "outer-tub"
+      ]
+    },
+    {
+      "id": "id-top-cover",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "Which part is highlighted?",
+      "target": "top-cover",
+      "choices": [
+        "top-cover",
+        "lid",
+        "cabinet"
+      ]
+    },
+    {
+      "id": "id-lid",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "Which part is highlighted?",
+      "target": "lid",
+      "choices": [
+        "lid",
+        "top-cover",
+        "control-panel"
+      ]
+    },
+    {
+      "id": "id-drain-hose",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "Which part is highlighted?",
+      "target": "drain-hose",
+      "choices": [
+        "drain-hose",
+        "drain-pump",
+        "suspension-rods"
+      ]
+    }
+  ]
+}

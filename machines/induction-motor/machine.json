@@ -1,0 +1,474 @@
+{
+  "$schema": "../../schema/machine.schema.json",
+  "schemaVersion": 1,
+  "id": "induction-motor",
+  "name": "Three-phase induction motor",
+  "lang": "en",
+  "model": "model.glb",
+  "parts": [
+    {
+      "id": "frame",
+      "name": "Motor frame",
+      "mesh": "Frame",
+      "explode": [
+        0,
+        -0.4,
+        0
+      ],
+      "group": "stator",
+      "summary": "The outer housing with cooling fins and mounting feet.",
+      "howItWorks": "It supports the stator core, protects the inside from knocks and bolts the motor down. Its fins give a large surface to shed heat into the air."
+    },
+    {
+      "id": "stator-core",
+      "name": "Stator core",
+      "mesh": "StatorCore",
+      "explode": [
+        0,
+        0.38,
+        0
+      ],
+      "group": "stator",
+      "summary": "A stationary stack of thin slotted iron sheets.",
+      "howItWorks": "It carries the magnetic field. Building it from insulated sheets about 0.3 to 0.5 mm thick limits eddy current losses, and the slots hold the winding."
+    },
+    {
+      "id": "stator-winding",
+      "name": "Stator winding",
+      "mesh": "StatorWinding",
+      "explode": [
+        0,
+        0.7,
+        0
+      ],
+      "group": "stator",
+      "summary": "Three sets of insulated copper coils set in the stator slots.",
+      "howItWorks": "Fed with three-phase current, the three coil sets take turns peaking. Together they make a magnetic field that rotates around the inside of the stator."
+    },
+    {
+      "id": "terminal-box",
+      "name": "Terminal box",
+      "mesh": "TerminalBox",
+      "explode": [
+        0,
+        0.95,
+        0
+      ],
+      "group": "stator",
+      "summary": "The box on the frame where the supply cables connect.",
+      "howItWorks": "The six ends of the three windings come out here. Links between the terminals connect them in star or in delta."
+    },
+    {
+      "id": "shaft",
+      "name": "Shaft",
+      "mesh": "Shaft",
+      "explode": [
+        -0.06,
+        0,
+        0
+      ],
+      "group": "rotor",
+      "summary": "The steel axle that delivers the motor's mechanical power.",
+      "howItWorks": "It is fixed to the rotor and turns with it. A key at the drive end locks a pulley or coupling so it cannot slip."
+    },
+    {
+      "id": "rotor-core",
+      "name": "Rotor core",
+      "mesh": "RotorCore",
+      "explode": [
+        0,
+        0,
+        0.22
+      ],
+      "group": "rotor",
+      "summary": "The cylinder of iron laminations mounted on the shaft.",
+      "howItWorks": "It gives the magnetic field an easy path through the rotor and holds the bars of the cage in its slots."
+    },
+    {
+      "id": "squirrel-cage",
+      "name": "Squirrel cage",
+      "mesh": "SquirrelCage",
+      "explode": [
+        0,
+        0,
+        0.46
+      ],
+      "group": "rotor",
+      "summary": "Aluminium or copper bars joined by a shorting ring at each end.",
+      "howItWorks": "The rotating field induces currents in the short-circuited bars. The field then pushes on those currents and drags the rotor round, always slightly slower than the field. The bars are skewed for smoother torque."
+    },
+    {
+      "id": "drive-end-bearing",
+      "name": "Drive-end bearing",
+      "mesh": "DriveEndBearing",
+      "explode": [
+        -0.36,
+        0,
+        0
+      ],
+      "group": "support",
+      "summary": "The ball bearing supporting the shaft on the output side.",
+      "howItWorks": "Balls roll between an inner ring on the shaft and an outer ring in the end shield, so the shaft turns with little friction."
+    },
+    {
+      "id": "non-drive-end-bearing",
+      "name": "Non-drive-end bearing",
+      "mesh": "NonDriveEndBearing",
+      "explode": [
+        0.28,
+        0,
+        0
+      ],
+      "group": "support",
+      "summary": "The ball bearing supporting the shaft on the fan side.",
+      "howItWorks": "It keeps the rotor centred so that the small air gap between rotor and stator stays even all the way round."
+    },
+    {
+      "id": "drive-end-shield",
+      "name": "Drive-end shield",
+      "mesh": "DriveEndShield",
+      "explode": [
+        -0.5,
+        0,
+        0
+      ],
+      "group": "support",
+      "summary": "The end cover on the output side, also called an end bell.",
+      "howItWorks": "Bolted to the frame, it closes the motor and holds the drive-end bearing exactly on the axis."
+    },
+    {
+      "id": "non-drive-end-shield",
+      "name": "Non-drive-end shield",
+      "mesh": "NonDriveEndShield",
+      "explode": [
+        0.42,
+        0,
+        0
+      ],
+      "group": "support",
+      "summary": "The end cover on the fan side.",
+      "howItWorks": "Bolted to the frame, it holds the non-drive-end bearing and separates the inside of the motor from the fan."
+    },
+    {
+      "id": "cooling-fan",
+      "name": "Cooling fan",
+      "mesh": "CoolingFan",
+      "explode": [
+        0.58,
+        0,
+        0
+      ],
+      "group": "cooling",
+      "summary": "A fan fixed to the non-drive end of the shaft.",
+      "howItWorks": "It turns with the rotor and blows air along the fins of the frame to carry heat away."
+    },
+    {
+      "id": "fan-cover",
+      "name": "Fan cover",
+      "mesh": "FanCover",
+      "explode": [
+        0.76,
+        0,
+        0
+      ],
+      "group": "cooling",
+      "summary": "The guard with a grille that encloses the fan.",
+      "howItWorks": "It stops fingers and objects reaching the blades and directs the air from the fan over the frame fins."
+    }
+  ],
+  "connections": [
+    {
+      "id": "box-winding",
+      "from": "terminal-box",
+      "to": "stator-winding",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Three-phase supply"
+    },
+    {
+      "id": "winding-cage",
+      "from": "stator-winding",
+      "to": "squirrel-cage",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Rotating field induces current"
+    },
+    {
+      "id": "winding-core",
+      "from": "stator-winding",
+      "to": "stator-core",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Coils sit in the core slots"
+    },
+    {
+      "id": "core-frame",
+      "from": "stator-core",
+      "to": "frame",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Core pressed into the housing"
+    },
+    {
+      "id": "box-frame",
+      "from": "terminal-box",
+      "to": "frame",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Box mounted on the housing"
+    },
+    {
+      "id": "cage-rotor",
+      "from": "squirrel-cage",
+      "to": "rotor-core",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Bars set in the rotor slots"
+    },
+    {
+      "id": "rotor-shaft",
+      "from": "rotor-core",
+      "to": "shaft",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Torque passed to the axle"
+    },
+    {
+      "id": "shaft-fan",
+      "from": "shaft",
+      "to": "cooling-fan",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Turns the blades"
+    },
+    {
+      "id": "de-bearing-shaft",
+      "from": "drive-end-bearing",
+      "to": "shaft",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Supports the output side"
+    },
+    {
+      "id": "nde-bearing-shaft",
+      "from": "non-drive-end-bearing",
+      "to": "shaft",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Supports the fan side"
+    },
+    {
+      "id": "de-shield-bearing",
+      "from": "drive-end-shield",
+      "to": "drive-end-bearing",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Holds the output-side bearing"
+    },
+    {
+      "id": "nde-shield-bearing",
+      "from": "non-drive-end-shield",
+      "to": "non-drive-end-bearing",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Holds the fan-side bearing"
+    },
+    {
+      "id": "de-shield-frame",
+      "from": "drive-end-shield",
+      "to": "frame",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Output end bolted on"
+    },
+    {
+      "id": "nde-shield-frame",
+      "from": "non-drive-end-shield",
+      "to": "frame",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Fan end bolted on"
+    },
+    {
+      "id": "cover-shield",
+      "from": "fan-cover",
+      "to": "non-drive-end-shield",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Guard fixed over the end"
+    },
+    {
+      "id": "fan-frame",
+      "from": "cooling-fan",
+      "to": "frame",
+      "type": "gas",
+      "direction": "forward",
+      "label": "Cooling air over the fins"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "does-field",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part creates the rotating magnetic field?",
+      "answer": "stator-winding",
+      "distractors": [
+        "squirrel-cage",
+        "stator-core"
+      ],
+      "explanation": "The three-phase currents in the stationary coils produce it."
+    },
+    {
+      "id": "does-induced",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "In which part are currents induced without any wire connected to it?",
+      "answer": "squirrel-cage",
+      "distractors": [
+        "stator-winding",
+        "shaft"
+      ],
+      "explanation": "This induction gives the motor its name."
+    },
+    {
+      "id": "does-output",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part delivers mechanical power to the driven machine?",
+      "answer": "shaft",
+      "distractors": [
+        "frame",
+        "cooling-fan"
+      ],
+      "explanation": "The load couples to the drive end of the shaft."
+    },
+    {
+      "id": "does-cool",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part blows air over the motor to cool it?",
+      "answer": "cooling-fan",
+      "distractors": [
+        "fan-cover",
+        "frame"
+      ],
+      "explanation": "The cover only guides the air; the fan moves it."
+    },
+    {
+      "id": "does-connect",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Where do you connect the supply cables?",
+      "answer": "terminal-box",
+      "distractors": [
+        "stator-winding",
+        "frame"
+      ],
+      "explanation": "Star or delta links are set there too."
+    },
+    {
+      "id": "does-laminations",
+      "kind": "which-part-does",
+      "difficulty": 3,
+      "prompt": "Which stationary part is built from thin sheets to limit eddy currents around the winding?",
+      "answer": "stator-core",
+      "distractors": [
+        "rotor-core",
+        "frame"
+      ],
+      "explanation": "The rotor core is laminated too, but it turns."
+    },
+    {
+      "id": "id-frame",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "Which part is highlighted?",
+      "target": "frame",
+      "choices": [
+        "frame",
+        "fan-cover",
+        "drive-end-shield"
+      ],
+      "explanation": "The frame has the fins and the feet."
+    },
+    {
+      "id": "id-rotor-core",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Which part is highlighted?",
+      "target": "rotor-core",
+      "choices": [
+        "rotor-core",
+        "stator-core",
+        "squirrel-cage"
+      ],
+      "explanation": "The rotor core sits on the shaft, inside the stator."
+    },
+    {
+      "id": "id-drive-end-bearing",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Which part is highlighted?",
+      "target": "drive-end-bearing",
+      "choices": [
+        "drive-end-bearing",
+        "non-drive-end-bearing",
+        "squirrel-cage"
+      ],
+      "explanation": "It is on the output side, away from the fan."
+    },
+    {
+      "id": "id-non-drive-end-bearing",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Which part is highlighted?",
+      "target": "non-drive-end-bearing",
+      "choices": [
+        "non-drive-end-bearing",
+        "drive-end-bearing",
+        "cooling-fan"
+      ],
+      "explanation": "It is on the fan side."
+    },
+    {
+      "id": "id-drive-end-shield",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Which part is highlighted?",
+      "target": "drive-end-shield",
+      "choices": [
+        "drive-end-shield",
+        "non-drive-end-shield",
+        "fan-cover"
+      ],
+      "explanation": "It is at the output end of the shaft."
+    },
+    {
+      "id": "id-non-drive-end-shield",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Which part is highlighted?",
+      "target": "non-drive-end-shield",
+      "choices": [
+        "non-drive-end-shield",
+        "drive-end-shield",
+        "fan-cover"
+      ],
+      "explanation": "It sits between the frame and the fan."
+    },
+    {
+      "id": "id-fan-cover",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "Which part is highlighted?",
+      "target": "fan-cover",
+      "choices": [
+        "fan-cover",
+        "frame",
+        "non-drive-end-shield"
+      ],
+      "explanation": "The grille lets air in to the fan."
+    }
+  ]
+}
