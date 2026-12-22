@@ -17,7 +17,7 @@ export function stack(ys: number[], min: number, max: number, gap: number): numb
   return out;
 }
 
-/** Leader-line part names over the 3D view. Removed during a quiz: they are the answers. */
+/** Leader-line part names over the 3D view. Hidden while parts fly, and during a quiz: they are the answers. */
 export function mountCallouts(stage: HTMLElement, machine: Machine, viewer: Viewer): void {
   const NS = 'http://www.w3.org/2000/svg';
   const layer = document.createElement('div');
@@ -45,8 +45,9 @@ export function mountCallouts(stage: HTMLElement, machine: Machine, viewer: View
 
   viewer.onRender(() => {
     const { quiz, selectedId, explode } = viewer.store.state;
-    layer.hidden = quiz;
-    if (quiz) return;
+    const hide = quiz || viewer.moving; // names are quiz answers; in flight they only jitter
+    layer.hidden = hide;
+    if (hide) return;
     const box = layer.getBoundingClientRect();
     const narrow = box.width < NARROW;
     const shown = items.filter((it) => {

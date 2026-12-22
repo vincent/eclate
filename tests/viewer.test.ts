@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { partPosition, Tween, clamp01 } from '../src/viewer/explode';
+import { partPosition, Tween, clamp01, spring } from '../src/viewer/explode';
 import { isClick } from '../src/viewer/selection';
 import { Store } from '../src/viewer/store';
 import { validateMachine } from '../src/machine/validate';
@@ -10,11 +10,21 @@ import sample from '../machines/drain-pump/machine.json';
 const machine = sample as unknown as Machine;
 
 describe('explode', () => {
-  it('interpolates and clamps', () => {
+  it('interpolates, extrapolating past the ends', () => {
     expect(partPosition([1, 1, 1], [2, 0, -2], 0)).toEqual([1, 1, 1]);
     expect(partPosition([1, 1, 1], [2, 0, -2], 1)).toEqual([3, 1, -1]);
-    expect(partPosition([0, 0, 0], [2, 0, 0], 5)).toEqual([2, 0, 0]);
+    expect(partPosition([0, 0, 0], [2, 0, 0], 1.5)).toEqual([3, 0, 0]);
     expect(clamp01(-1)).toBe(0);
+    expect(clamp01(5)).toBe(1);
+  });
+  it('spring overshoots and settles', () => {
+    expect(spring(0)).toBe(0);
+    expect(spring(1)).toBe(1);
+    expect(spring(0.35)).toBeGreaterThan(1.05);
+    expect(spring(0.999)).toBeCloseTo(1, 2);
+    const t = new Tween(1); t.start(0, 100, spring);
+    t.step(35); expect(t.value).toBeLessThan(0); expect(t.target).toBe(0);
+    t.step(100); expect(t.value).toBe(0); expect(t.active).toBe(false);
   });
   it('tween hits exact endpoints', () => {
     const t = new Tween(0); t.start(1, 100);

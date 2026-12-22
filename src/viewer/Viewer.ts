@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { Machine } from '../machine/types';
 import type { LoadedModel } from './loadModel';
 import { Store } from './store';
-import { partPosition, Tween } from './explode';
+import { clamp01, partPosition, spring, Tween } from './explode';
 import { Selection } from './selection';
 import { Connections } from './connections';
 import { Traces } from './traces';
@@ -78,7 +78,23 @@ export class Viewer {
     this.invalidate();
   }
   /** Direct (slider) set; cancels any running tween. */
-  setExplode(t: number): void { this.explodeTween.cancel(); this.store.set('explode', t); }
+  setExplode(t: number): void {
+    this.explodeTween.cancel();
+    this.store.set('explode', t);
+    this.applyExplode(t); // a cancelled overshoot leaves parts off the value the store already holds
+  }
+
+  /** Entrance of a newly loaded machine: springs to `target` from half a step more exploded, or from assembled. */
+  arrive(target: number): void {
+    if (this.duration === 0) { this.setExplode(target); return; }
+    this.setExplode(target > 0.5 ? 0 : target + 0.5);
+    this.explodeTween.value = this.store.state.explode;
+    this.explodeTween.start(target, 900, spring);
+  }
+
+  /** Where the explode factor is heading; the current value when nothing is animating. */
+  get explodeTarget(): number { return this.explodeTween.active ? this.explodeTween.target : this.store.state.explode; }
+  get moving(): boolean { return this.explodeTween.active; }
 
   focusPart(id: string): void {
     const n = this.model.nodes.get(id);
@@ -173,7 +189,11 @@ export class Viewer {
     this.raf = requestAnimationFrame(this.loop);
     const now = performance.now();
     const dt = now - this.last; this.last = now;
-    if (this.explodeTween.step(dt)) this.store.set('explode', this.explodeTween.value);
+    // dt is capped so that a slow first frame (shader compile) does not skip the animation
+    if (this.explodeTween.step(Math.min(dt, 50))) {
+      this.store.set('explode', clamp01(this.explodeTween.value)); // the UI stays in 0..1
+      this.applyExplode(this.explodeTween.value); // the parts may overshoot
+    }
     if (this.focusTween.step(dt)) {
       this.controls.target.lerpVectors(this.focusFrom, this.focusTo, this.focusTween.value);
       this.controls.update();

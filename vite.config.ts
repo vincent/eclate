@@ -1,8 +1,9 @@
 import { defineConfig } from 'vitest/config';
 import { generatePlugin } from './scripts/generate/vite-plugin.ts';
+import { machinesPlugin } from './scripts/machines-index.ts';
 
 export default defineConfig({
   publicDir: 'machines',
-  plugins: [generatePlugin()], // dev server only (apply: 'serve')
+  plugins: [machinesPlugin(), generatePlugin()], // generatePlugin: dev server only (apply: 'serve')
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },
 });

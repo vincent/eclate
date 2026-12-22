@@ -177,7 +177,7 @@ export function mountQuiz(el: HTMLElement, qm: QuizMachine, viewer: ViewerPort, 
 
   const onKey = (e: KeyboardEvent): void => {
     if (!isOpen || e.ctrlKey || e.metaKey || e.altKey) return;
-    if ((e.target as HTMLElement | null)?.tagName === 'INPUT') return;
+    if (['INPUT', 'SELECT', 'OPTION'].includes((e.target as HTMLElement | null)?.tagName ?? '')) return;
     if (state.phase === 'asking') {
       const q = current(state);
       if (e.key === 'Escape') { dispatch({ type: 'skip' }); e.preventDefault(); }

@@ -1,6 +1,6 @@
 # Authoring a machine
 
-A machine is a folder `machines/<id>/` with `model.glb` and `machine.json`. The schema is `schema/machine.schema.json` (add `"$schema": "../../schema/machine.schema.json"` for editor autocomplete). Types in `src/machine/types.ts` are generated: edit the schema, then run `npm run gen:types`.
+A machine is a folder `machines/<id>/` with `model.glb` and `machine.json`. The schema is `schema/machine.schema.json` (add `"$schema": "../../schema/machine.schema.json"` for editor autocomplete). Every such folder is listed automatically in the viewer's machine selector (`scripts/machines-index.ts`; folders starting with `_` or `.`, or lacking either file, are skipped; in dev a new one appears without reload). Types in `src/machine/types.ts` are generated: edit the schema, then run `npm run gen:types`.
 
 ## Workflow
 1. **Model.** In Blender (or any tool), make each separable part its own object with a stable, unique name. Apply transforms, Y-up, export glTF Binary (`.glb`). Save as `machines/<id>/model.glb`.

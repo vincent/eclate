@@ -22,10 +22,12 @@ test('quiz session: no leaks, feedback, persistence', async ({ page }) => {
       const q = quiz.state.questions[quiz.state.index];
       return { id: q.answer, kind: q.kind, wrongId: q.options.find((o: string) => o !== q.answer) };
     });
-    // answer wrong on question 2, right otherwise
-    const target = i === 1 ? correct.wrongId : correct.id;
+    // miss the last question only: the session seed varies per run, and a later correct answer
+    // on the same part would take it out of the weak parts offered for review
+    const miss = i === 9;
+    const target = miss ? correct.wrongId : correct.id;
     await page.locator(`[data-testid=option][data-part="${target}"]`).click();
-    await expect(page.getByTestId('feedback')).toContainText(i === 1 ? 'Not quite' : 'Correct');
+    await expect(page.getByTestId('feedback')).toContainText(miss ? 'Not quite' : 'Correct');
     await page.keyboard.press('Enter');
   }
   await expect(page.getByText('Session complete')).toBeVisible();
