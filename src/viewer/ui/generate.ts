@@ -15,6 +15,7 @@ type GenEvent =
 const API = '/__generate';
 const HEADERS = { 'X-Partlab': '1' };
 const EXTS = '.pdf,.png,.jpg,.jpeg,.webp,.md,.txt';
+const isSource = (f: File) => EXTS.split(',').some((x) => f.name.toLowerCase().endsWith(x));
 export const slugify = (s: string) => s.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 
 const CSS = `
@@ -32,6 +33,10 @@ const CSS = `
 #gen-dlg a.btn,#gen-dlg button{padding:8px 14px;min-height:36px;border:1px solid var(--rule);background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
 #gen-dlg a.btn:hover,#gen-dlg button:hover{background:var(--hover)}
 #gen-dlg button.primary,#gen-dlg a.primary{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:600}
+#gen-drop{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;border:0;padding:var(--m);background:oklch(0.18 0.06 260 / 0.75);color:var(--ink);pointer-events:none}
+#gen-drop div{height:100%;box-sizing:border-box;border:2px dashed var(--mark);display:flex;align-items:center;justify-content:center;padding:16px}
+#gen-drop p{margin:0;padding:16px 24px;background:var(--paper);border:1px solid var(--ink);text-align:center}
+#gen-drop strong{display:block;font-size:22px;font-weight:600}#gen-drop small{font-size:13px;color:var(--ink-soft)}
 #btn-generate.busy{animation:genpulse 1.2s infinite}@keyframes genpulse{50%{opacity:.5}}
 @media (prefers-reduced-motion:reduce){#btn-generate.busy{animation:none;text-decoration:underline}}
 `;
@@ -98,7 +103,7 @@ export function mountGenerate(controls: HTMLElement): void {
   let machineId = '';
   let timer = 0;
 
-  function showForm(problem?: string): void {
+  function showForm(problem?: string, initial: File[] = []): void {
     dlg.replaceChildren();
     const form = el('form');
     form.method = 'dialog';
@@ -150,6 +155,22 @@ export function mountGenerate(controls: HTMLElement): void {
       }
     };
     dlg.append(form);
+    if (initial.length) select(initial);
+  }
+
+  /** Puts dropped files in the open form's file input, as if the user had picked them. */
+  function select(dropped: File[]): void {
+    const input = dlg.querySelector<HTMLInputElement>('input[type=file]')!;
+    const ok = dropped.filter(isSource);
+    const dt = new DataTransfer();
+    for (const f of ok) dt.items.add(f);
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change')); // suggests the id
+    const skipped = dropped.filter((f) => !isSource(f)).map((f) => f.name);
+    if (!skipped.length) return;
+    const warn = dlg.querySelector<HTMLElement>('.warn')!;
+    warn.textContent = [warn.textContent, `Ignored (unsupported type): ${skipped.join(', ')}`].filter(Boolean).join(' · ');
+    warn.hidden = false;
   }
 
   /** Progress view for a job. `startedAt` lets a reattached page show the true elapsed time. */
@@ -231,9 +252,15 @@ export function mountGenerate(controls: HTMLElement): void {
     } catch { /* API not available: leave the button as is */ }
   })();
 
-  btn.onclick = async () => {
+  /** Opens the dialog, optionally with files dropped on the page. A running job takes precedence over them. */
+  async function open(dropped: File[] = []): Promise<void> {
     if (!dlg.open) dlg.showModal();
     if (running) return;
+    if (dropped.length) {
+      if (dlg.querySelector('form')) return select(dropped);
+      // a finished result on screen makes way for the new request
+      if (dlg.firstChild) { markSeen(jobId); dlg.replaceChildren(); }
+    }
     let problem: string | undefined;
     let job: JobInfo | null | undefined;
     try {
@@ -245,7 +272,33 @@ export function mountGenerate(controls: HTMLElement): void {
       else if (s.busy) problem = 'Another generation is already running.';
     } catch (e) { problem = `Generate API not reachable: ${(e as Error).message}`; }
     if (dlg.firstChild) return;
-    if (pending(job)) attach(job);
-    else showForm(problem);
-  };
+    if (pending(job) && (!job.finished || !dropped.length)) return attach(job);
+    if (job && dropped.length) markSeen(job.jobId);
+    showForm(problem, dropped);
+  }
+  btn.onclick = () => void open();
+
+  // Shown while a file is over the window. A popover sits in the top layer, so it also covers the open dialog.
+  const dropTitle = el('strong');
+  const types = EXTS.replaceAll('.', '').replaceAll(',', ', ').toUpperCase();
+  const overlay = el('div', { id: 'gen-drop', popover: 'manual' }, el('div', {}, el('p', {}, dropTitle, el('small', {}, types))));
+  document.body.append(overlay);
+
+  // File drops anywhere on the page. dragover and drop cancel the default, or the browser would navigate to the file.
+  const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
+  window.addEventListener('dragover', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dropTitle.textContent = running ? 'Generation running: drop to see progress' : 'Drop to generate a machine';
+    if (!overlay.matches(':popover-open')) overlay.showPopover();
+  });
+  // no relatedTarget: the drag left the window (or was cancelled), not just moved between elements
+  window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) overlay.hidePopover(); });
+  window.addEventListener('drop', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    overlay.hidePopover();
+    const dropped = [...e.dataTransfer!.files];
+    if (dropped.some(isSource)) void open(dropped);
+  });
 }
