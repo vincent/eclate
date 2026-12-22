@@ -2,7 +2,7 @@
 
 **Turn a service manual into a 3D machine you can take apart, study and quiz yourself on.**
 
-[![CI](https://github.com/vincent/partlab/actions/workflows/ci.yml/badge.svg)](https://github.com/vincent/partlab/actions/workflows/ci.yml)
+[![CI](https://github.com/vincent/eclate/actions/workflows/ci.yml/badge.svg)](https://github.com/vincent/eclate/actions/workflows/ci.yml)
 
 An educational web game for vocational students and curious adults. Static site built with TypeScript, three.js and Vite.
 
@@ -36,8 +36,8 @@ Generation runs on the dev server only. It uses your local [Claude Code](https:/
 Needs [Node.js](https://nodejs.org) 22.22.2+, 24.15.0+ or 26+.
 
 ```sh
-git clone https://github.com/vincent/partlab.git
-cd partlab
+git clone https://github.com/vincent/eclate.git
+cd eclate
 npm install
 npm run dev
 ```

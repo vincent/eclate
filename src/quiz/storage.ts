@@ -8,7 +8,7 @@ export interface StorageLike {
 
 export const storageKey = (machineId: string) => `eclate:v1:progress:${machineId}`;
 /** Key used before the project was renamed; read once, then moved to `storageKey`. */
-const legacyKey = (machineId: string) => `partlab:v1:progress:${machineId}`;
+const legacyKey = (machineId: string) => `eclate:v1:progress:${machineId}`;
 
 function readSaved(machineId: string, backend: StorageLike): string | null {
   const raw = backend.getItem(storageKey(machineId));

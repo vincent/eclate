@@ -164,7 +164,7 @@ describe('storage', () => {
   it('moves progress saved under the old project name, once', () => {
     const b = mem();
     const p = updatePart(emptyProgress(), 'impeller', false, NOW);
-    b.setItem('partlab:v1:progress:drain-pump', JSON.stringify(p));
+    b.setItem('eclate:v1:progress:drain-pump', JSON.stringify(p));
     expect(loadProgress('drain-pump', ids, b).parts.impeller).toEqual(p.parts.impeller);
     expect([...b.d.keys()]).toEqual([storageKey('drain-pump')]);
   });
