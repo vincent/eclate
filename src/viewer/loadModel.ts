@@ -27,11 +27,9 @@ export async function loadModel(machine: Machine, baseUrl: string): Promise<Load
     if (!node) { missing.push(p.mesh); continue; }
     nodes.set(p.id, node);
     rest.set(p.id, node.position.clone());
-    // clone materials so highlighting never leaks across parts
     node.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
-      m.material = Array.isArray(m.material) ? m.material.map((x) => x.clone()) : m.material.clone();
       m.userData.partId = p.id;
     });
   }

@@ -7,12 +7,13 @@ import { partPosition, Tween } from './explode';
 import { Selection } from './selection';
 import { Connections } from './connections';
 import { Traces } from './traces';
+import { applyBlueprint, resolution } from './blueprint';
 
 export class Viewer {
   readonly store = new Store();
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  readonly camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   readonly controls: OrbitControls;
   readonly connections: Connections;
   readonly traces: Traces;
@@ -25,32 +26,40 @@ export class Viewer {
   private raf = 0;
   private last = performance.now();
   private tmp = new THREE.Vector3();
-  private home = { pos: new THREE.Vector3(3.5, 2.5, 4.5), target: new THREE.Vector3() };
+  private readonly viewDir = new THREE.Vector3(3.5, 2.5, 4.5).normalize();
+  /** Box corners of every part, assembled and exploded: what the home view must show. */
+  private readonly extent: THREE.Vector3[] = [];
+  /** Until the user moves the camera, resizing re-frames the model. */
+  private framed = true;
   private ro: ResizeObserver;
+  private renderListeners = new Set<() => void>();
+  private readonly duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
 
   constructor(private canvas: HTMLCanvasElement, readonly machine: Machine, private model: LoadedModel) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); // the sheet grid shows through
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.scene.background = new THREE.Color(0x1b1f27);
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.2));
-    const dir = new THREE.DirectionalLight(0xffffff, 2);
-    dir.position.set(3, 5, 4);
-    this.scene.add(dir, model.root);
+    this.scene.add(model.root);
 
-    this.camera.position.copy(this.home.pos);
+    for (const p of machine.parts) {
+      const corners = this.corners(p.id);
+      this.extent.push(...corners, ...corners.map((c) => c.clone().add(this.tmp.fromArray(p.explode))));
+    }
     this.controls = new OrbitControls(this.camera, canvas);
+    this.controls.addEventListener('start', () => { this.framed = false; });
     this.controls.addEventListener('change', this.invalidate);
 
+    const styles = applyBlueprint(model.root);
     this.connections = new Connections(machine, model.nodes, this.store);
     this.scene.add(this.connections.object);
     this.traces = new Traces(machine, model.nodes);
     this.scene.add(this.traces.object);
-    this.selection = new Selection(canvas, this.camera, model.root, this.store, this.invalidate);
+    this.selection = new Selection(canvas, this.camera, model.root, this.store, this.invalidate, styles);
 
     this.store.on((s, k) => {
       if (k === 'explode') this.applyExplode(s.explode);
       if (k === 'showLines') { this.connections.object.visible = s.showLines; this.invalidate(); }
       if (k === 'showTraces') { this.traces.object.visible = s.showTraces; this.invalidate(); }
+      if (k === 'quiz') this.invalidate();
       if (k === 'selectedId') { this.connections.recolor(); this.invalidate(); }
     });
 
@@ -65,7 +74,7 @@ export class Viewer {
   /** Animate explode factor to target (0 or 1). */
   explodeTo(target: number): void {
     this.explodeTween.value = this.store.state.explode;
-    this.explodeTween.start(target, 600);
+    this.explodeTween.start(target, 600 * this.duration);
     this.invalidate();
   }
   /** Direct (slider) set; cancels any running tween. */
@@ -76,16 +85,43 @@ export class Viewer {
     if (!n) return;
     this.focusFrom.copy(this.controls.target);
     this.focusTo.copy(new THREE.Box3().setFromObject(n).getCenter(this.tmp));
-    this.focusTween.value = 0; this.focusTween.start(1, 400);
+    this.focusTween.value = 0; this.focusTween.start(1, 400 * this.duration);
     this.invalidate();
   }
+
+  /** Called after each rendered frame, for DOM overlays that follow the model. */
+  onRender(l: () => void): void { this.renderListeners.add(l); this.invalidate(); }
 
   /** Quiz feedback: briefly tint a part green/red. */
   flashPart(id: string, kind: 'ok' | 'bad'): void { this.selection.flash(id, kind); }
 
   resetView(): void {
-    this.camera.position.copy(this.home.pos);
-    this.controls.target.copy(this.home.target);
+    this.framed = true;
+    this.focusTween.cancel();
+    this.frame();
+  }
+
+  /** Put the whole exploded model in view, leaving room on both sides for the part names. */
+  private frame(): void {
+    const w = (this.canvas.parentElement ?? this.canvas).clientWidth || 1;
+    const tanY = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    const fitY = tanY * 0.86;
+    const fitX = tanY * this.camera.aspect * (w < 600 ? 0.95 : Math.max(0.5, 1 - 300 / w));
+    const right = new THREE.Vector3().crossVectors(this.camera.up, this.viewDir).normalize();
+    const up = new THREE.Vector3().crossVectors(this.viewDir, right);
+    // centre on what is seen, not on the 3D bounds
+    const center = new THREE.Box3().setFromPoints(this.extent).getCenter(new THREE.Vector3());
+    for (const axis of [right, up]) {
+      const at = this.extent.map((c) => this.tmp.copy(c).sub(center).dot(axis));
+      center.addScaledVector(axis, (Math.min(...at) + Math.max(...at)) / 2);
+    }
+    let distance = 0;
+    for (const corner of this.extent) {
+      const c = this.tmp.copy(corner).sub(center);
+      distance = Math.max(distance, c.dot(this.viewDir) + Math.max(Math.abs(c.dot(right)) / fitX, Math.abs(c.dot(up)) / fitY));
+    }
+    this.camera.position.copy(center).addScaledVector(this.viewDir, distance);
+    this.controls.target.copy(center);
     this.controls.update();
     this.invalidate();
   }
@@ -98,6 +134,18 @@ export class Viewer {
     const v = this.partCenter(id).project(this.camera);
     const r = this.canvas.getBoundingClientRect();
     return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+  }
+
+  /** Horizontal screen span of the model as currently drawn, in client pixels. */
+  screenSpan(): { min: number; max: number } {
+    const r = this.canvas.getBoundingClientRect();
+    const xs = this.machine.parts.flatMap((p) => this.corners(p.id)).map((c) => r.left + ((c.project(this.camera).x + 1) / 2) * r.width);
+    return { min: Math.min(...xs), max: Math.max(...xs) };
+  }
+
+  private corners(id: string): THREE.Vector3[] {
+    const { min, max } = new THREE.Box3().setFromObject(this.model.nodes.get(id)!);
+    return Array.from({ length: 8 }, (_, i) => new THREE.Vector3(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z));
   }
 
   private applyExplode(t: number): void {
@@ -116,6 +164,8 @@ export class Viewer {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    this.renderer.getDrawingBufferSize(resolution.value);
+    if (this.framed) this.frame();
     this.invalidate();
   }
 
@@ -131,6 +181,7 @@ export class Viewer {
     if (!this.dirty) return;
     this.dirty = false;
     this.renderer.render(this.scene, this.camera);
+    for (const l of this.renderListeners) l();
   };
 
   dispose(): void {
@@ -140,7 +191,7 @@ export class Viewer {
     this.controls.dispose();
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
-      if (!m.isMesh) return;
+      if (!m.isMesh && !(o as THREE.LineSegments).isLineSegments) return;
       m.geometry.dispose();
       for (const mat of Array.isArray(m.material) ? m.material : [m.material]) mat.dispose();
     });

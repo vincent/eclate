@@ -1,9 +1,15 @@
+import '@fontsource/dosis/400.css';
+import '@fontsource/dosis/500.css';
+import '@fontsource/dosis/600.css';
+import './ui/blueprint.css';
 import { validateMachine } from '../machine/validate';
 import type { Machine } from '../machine/types';
 import { loadModel } from './loadModel';
 import { Viewer } from './Viewer';
 import { mountPanel } from './ui/panel';
 import { mountControls } from './ui/controls';
+import { mountCallouts } from './ui/callouts';
+import { mountTitleBlock } from './ui/titleblock';
 import { toQuizMachine } from '../quiz/model';
 import { mountQuiz } from '../quiz/ui/panel';
 
@@ -29,6 +35,8 @@ async function boot(): Promise<void> {
   const viewer = new Viewer(canvas, machine, model);
   mountPanel($('panel'), machine, viewer.store, (pid) => viewer.focusPart(pid));
   mountControls($('controls'), viewer);
+  mountCallouts($('stage'), machine, viewer);
+  mountTitleBlock($('titleblock'), machine, viewer.store);
 
   const panelEl = $('panel');
   const quizBtn = document.createElement('button');

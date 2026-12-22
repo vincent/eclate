@@ -3,7 +3,10 @@ import type { Viewer } from '../Viewer';
 export function mountControls(el: HTMLElement, v: Viewer): void {
   el.innerHTML = `
    <button id="btn-explode">Explode</button>
-   <input id="slider" type="range" min="0" max="1" step="0.01" value="0" aria-label="Explode">
+   <span class="ruler">
+    <input id="slider" type="range" min="0" max="1" step="0.01" value="0" aria-label="Explode">
+    <span class="scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></span>
+   </span>
    <label><input id="lines" type="checkbox"> Connections</label>
    <label><input id="traces" type="checkbox"> Trace lines</label>
    <button id="btn-reset">Reset view</button>`;

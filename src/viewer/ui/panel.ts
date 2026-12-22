@@ -9,16 +9,18 @@ export function mountPanel(el: HTMLElement, machine: Machine, store: Store, onFo
     el.replaceChildren();
     const h = document.createElement('h2');
     if (!p) {
-      h.textContent = machine.name;
+      h.textContent = 'Select a part';
       const t = document.createElement('p');
       t.textContent = 'Tap or click a part to learn about it.';
       el.append(h, t);
       return;
     }
     h.textContent = p.name;
+    h.className = 'part';
     h.dataset.testid = 'part-name';
     const s = document.createElement('p'); s.textContent = p.summary;
-    const hw = document.createElement('p'); hw.textContent = p.howItWorks;
+    for (const n of [h, s]) n.lang = machine.lang;
+    const hw = document.createElement('p'); hw.textContent = p.howItWorks; hw.lang = machine.lang;
     const ch = document.createElement('h3'); ch.textContent = 'Connected to';
     const box = document.createElement('div'); box.className = 'conn';
     const seen = new Set<string>();

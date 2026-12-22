@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Store } from './store';
+import type { PartStyle } from './blueprint';
 
 export const DRAG_THRESHOLD_MOUSE = 5;
 export const DRAG_THRESHOLD_TOUCH = 10;
@@ -8,10 +9,6 @@ export function isClick(dx: number, dy: number, touch: boolean): boolean {
   return Math.hypot(dx, dy) <= (touch ? DRAG_THRESHOLD_TOUCH : DRAG_THRESHOLD_MOUSE);
 }
 
-const HOVER = new THREE.Color(0x335577);
-const SELECT = new THREE.Color(0x3377bb);
-const NONE = new THREE.Color(0x000000);
-const FLASH = { ok: new THREE.Color(0x22aa55), bad: new THREE.Color(0xcc3333) };
 export const FLASH_MS = 600;
 
 export class Selection {
@@ -29,6 +26,7 @@ export class Selection {
     root: THREE.Object3D,
     private store: Store,
     private invalidate: () => void,
+    private styles: Map<THREE.Mesh, (s: PartStyle) => void>,
   ) {
     root.traverse((o) => {
       const m = o as THREE.Mesh;
@@ -86,16 +84,8 @@ export class Selection {
   private refresh(): void {
     const { selectedId, hoveredId } = this.store.state;
     for (const [id, ms] of this.byPart) {
-      const f = this.flashes.get(id);
-      const c = f ? FLASH[f] : id === selectedId ? SELECT : id === hoveredId ? HOVER : NONE;
-      const dim = selectedId !== null && id !== selectedId;
-      for (const m of ms) for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {
-        const s = mat as THREE.MeshStandardMaterial;
-        if (!s.emissive) continue;
-        s.emissive.copy(c);
-        s.transparent = dim; s.opacity = dim ? 0.45 : 1;
-        s.needsUpdate = true;
-      }
+      const style: PartStyle = this.flashes.get(id) ?? (id === selectedId ? 'selected' : id === hoveredId ? 'hover' : 'normal');
+      for (const m of ms) this.styles.get(m)?.(style);
     }
     this.invalidate();
   }

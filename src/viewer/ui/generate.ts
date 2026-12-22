@@ -18,21 +18,22 @@ const EXTS = '.pdf,.png,.jpg,.jpeg,.webp,.md,.txt';
 export const slugify = (s: string) => s.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 
 const CSS = `
-#gen-dlg{width:min(640px,92vw);max-height:88vh;background:#232834;color:#e8ecf2;border:1px solid #3a4152;border-radius:10px;padding:0;overflow:hidden}
-#gen-dlg::backdrop{background:#000a}
-#gen-dlg form,#gen-dlg .run{display:flex;flex-direction:column;gap:10px;padding:16px;max-height:88vh;box-sizing:border-box;overflow:auto}
-#gen-dlg h3{margin:0}#gen-dlg label{display:flex;flex-direction:column;gap:4px;font-size:13px}
-#gen-dlg input[type=text],#gen-dlg input[type=url]{padding:8px;border-radius:6px;border:1px solid #3a4152;background:#1b1f27;color:inherit}
+#gen-dlg{width:min(640px,92vw);max-height:88vh;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:0;overflow:hidden}
+#gen-dlg::backdrop{background:oklch(0.18 0.06 260 / 0.75)}
+#gen-dlg form,#gen-dlg .run{display:flex;flex-direction:column;gap:12px;padding:20px;max-height:88vh;box-sizing:border-box;overflow:auto}
+#gen-dlg h3{margin:0;font-size:22px;font-weight:600}#gen-dlg label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+#gen-dlg input{padding:8px;border:1px solid var(--rule);background:var(--paper-deep);color:inherit;font:inherit}
 #gen-dlg .row{display:flex;gap:8px;justify-content:flex-end;align-items:center}
-#gen-dlg .warn{background:#5a2a2a;padding:8px;border-radius:6px;font-size:13px}
-#gen-dlg .hint{font-size:12px;opacity:.7}
-#gen-dlg ol{margin:0;padding-left:20px;font-size:13px;max-height:220px;overflow:auto}#gen-dlg li.cur::marker{content:'\\25B6  '; background: black; font-family: monospace; padding: 5px 30px;}
-#gen-dlg pre{margin:0;white-space:pre-wrap;font-size:12px;background:#1b1f27;padding:8px;border-radius:6px;max-height:240px;overflow:auto}
-#gen-dlg .st-ok{color:#7ddc8a}#gen-dlg .st-bad{color:#ff8a80}
-#gen-dlg a.btn,#gen-dlg button{padding:8px 12px;min-height:36px;border-radius:6px;border:1px solid #3a4152;background:#2d3444;color:inherit;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
-#gen-dlg button.primary,#gen-dlg a.primary{background:#2f6fed;border-color:#2f6fed}
-#controls{flex-wrap:wrap;right:12px}
+#gen-dlg .warn{border:1px solid var(--bad);color:var(--bad);padding:8px;font-size:14px}
+#gen-dlg .hint{font-size:13px;color:var(--ink-soft)}
+#gen-dlg ol{margin:0;padding-left:20px;font-size:14px;max-height:220px;overflow:auto}#gen-dlg li.cur{color:var(--mark)}#gen-dlg li.cur::marker{content:'\\25B6  '}
+#gen-dlg pre{margin:0;white-space:pre-wrap;font-size:12px;background:var(--paper-deep);padding:8px;max-height:240px;overflow:auto}
+#gen-dlg .st-ok{color:var(--ok)}#gen-dlg .st-bad{color:var(--bad)}
+#gen-dlg a.btn,#gen-dlg button{padding:8px 14px;min-height:36px;border:1px solid var(--rule);background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+#gen-dlg a.btn:hover,#gen-dlg button:hover{background:var(--hover)}
+#gen-dlg button.primary,#gen-dlg a.primary{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:600}
 #btn-generate.busy{animation:genpulse 1.2s infinite}@keyframes genpulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){#btn-generate.busy{animation:none;text-decoration:underline}}
 `;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] {

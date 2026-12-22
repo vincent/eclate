@@ -102,6 +102,26 @@ def tube(points, radius, material, res=10):
     return o
 
 
+def text(body, size, loc, material, depth=0.01, angle=0.0):
+    """Extruded lettering lying flat in XY, centred on `loc`, rotated `angle` radians about Z."""
+    cu = bpy.data.curves.new("t", "FONT")
+    cu.body = body
+    cu.size = size
+    cu.align_x, cu.align_y = "CENTER", "CENTER"
+    cu.extrude = depth / 2
+    cu.resolution_u = 4
+    tmp = bpy.data.objects.new("t", cu)
+    scene.collection.objects.link(tmp)
+    me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(tmp)
+    me.transform(Matrix.Translation(loc) @ Matrix.Rotation(angle, 4, "Z"))
+    me.materials.clear()
+    me.materials.append(material)
+    o = bpy.data.objects.new("p", me)
+    scene.collection.objects.link(o)
+    return o
+
+
 def cut(target, cutter):
     mod = target.modifiers.new("cut", "BOOLEAN")
     mod.operation = "DIFFERENCE"

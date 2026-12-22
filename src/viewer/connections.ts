@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import type { Machine } from '../machine/types';
 import type { Store } from './store';
 
-const BASE = new THREE.Color(0x88aacc);
-const HI = new THREE.Color(0xffcc33);
+const BASE = new THREE.Color(0xb7cbee);
+const HI = new THREE.Color(0xf5c84c);
 
 export class Connections {
   readonly object: THREE.LineSegments;
@@ -22,7 +22,7 @@ export class Connections {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     g.setAttribute('color', new THREE.BufferAttribute(this.col, 3));
-    this.object = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, depthTest: false, transparent: true }));
+    this.object = new THREE.LineSegments(g, new THREE.LineDashedMaterial({ dashSize: 0.07, gapSize: 0.05, vertexColors: true, depthTest: false, transparent: true }));
     this.object.renderOrder = 10;
     this.object.frustumCulled = false;
     this.object.visible = false;
@@ -38,6 +38,7 @@ export class Connections {
     });
     this.object.geometry.attributes.position.needsUpdate = true;
     this.object.geometry.computeBoundingSphere();
+    this.object.computeLineDistances();
   }
 
   recolor(): void {
