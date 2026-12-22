@@ -4,6 +4,8 @@
 
 [![CI](https://github.com/vincent/eclate/actions/workflows/ci.yml/badge.svg)](https://github.com/vincent/eclate/actions/workflows/ci.yml)
 
+**[Play it in your browser](https://vincent.github.io/eclate/)**
+
 An educational web game for vocational students and curious adults. Static site built with TypeScript, three.js and Vite.
 
 <p align="center">
