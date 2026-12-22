@@ -37,6 +37,66 @@ test('upload a pdf, watch steps, open the generated machine', async ({ page }, i
   }
 });
 
+test('dropping a file on the page opens the dialog with it selected', async ({ page }) => {
+  await page.goto('/?machine=drain-pump');
+  await expect(page.locator('#btn-generate')).toBeVisible();
+  const drop = async (...names: string[]) => {
+    const dataTransfer = await page.evaluateHandle((list) => {
+      const dt = new DataTransfer();
+      for (const n of list) dt.items.add(new File(['x'], n));
+      return dt;
+    }, names);
+    await page.dispatchEvent('body', 'drop', { dataTransfer });
+  };
+  const dlg = page.locator('#gen-dlg');
+  const selected = () => dlg.locator('input[type=file]').evaluate((i: HTMLInputElement) => [...i.files!].map((f) => f.name));
+
+  await drop('archive.zip'); // nothing supported: ignored
+  await expect(dlg).toBeHidden();
+
+  await drop('Service Manual.PDF', 'archive.zip');
+  await expect(dlg).toBeVisible();
+  await expect(dlg.locator('input[name=id]')).toHaveValue('service-manual');
+  expect(await selected()).toEqual(['Service Manual.PDF']);
+  await expect(dlg.locator('.warn')).toContainText('archive.zip');
+
+  await dlg.locator('input[name=variant]').fill('model X');
+  await drop('other.md');
+  await expect.poll(selected).toEqual(['other.md']);
+  await expect(dlg.locator('input[name=variant]')).toHaveValue('model X'); // same form, not rebuilt
+});
+
+test('dragging a file over the page shows the drop overlay', async ({ page }, info) => {
+  await page.goto('/?machine=drain-pump');
+  await expect(page.locator('#btn-generate')).toBeVisible();
+  const transfer = (kind: 'file' | 'text') => page.evaluateHandle((k) => {
+    const dt = new DataTransfer();
+    if (k === 'file') dt.items.add(new File(['x'], 'manual.pdf'));
+    else dt.setData('text/plain', 'hello');
+    return dt;
+  }, kind);
+  const [file, text] = [await transfer('file'), await transfer('text')];
+  const overlay = page.locator('#gen-drop');
+
+  await page.dispatchEvent('body', 'dragover', { dataTransfer: text });
+  await expect(overlay).toBeHidden();
+
+  await page.dispatchEvent('body', 'dragover', { dataTransfer: file });
+  await expect(overlay).toContainText('Drop to generate a machine');
+  await page.screenshot({ path: info.outputPath('drop-viewer.png') });
+  await page.dispatchEvent('body', 'dragleave', { dataTransfer: file }); // no relatedTarget: left the window
+  await expect(overlay).toBeHidden();
+
+  await page.dispatchEvent('body', 'dragover', { dataTransfer: file });
+  await page.dispatchEvent('body', 'drop', { dataTransfer: file });
+  await expect(overlay).toBeHidden();
+  await expect(page.locator('#gen-dlg input[name=id]')).toHaveValue('manual');
+
+  await page.dispatchEvent('#gen-dlg', 'dragover', { dataTransfer: file });
+  await expect(overlay).toBeVisible();
+  await page.screenshot({ path: info.outputPath('drop-dialog.png') });
+});
+
 test('rejects bad input and can cancel a running job', async ({ page }, info) => {
   const id = `slow-${info.project.name}`;
   try {

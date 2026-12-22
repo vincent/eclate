@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import type { Machine } from '../../src/machine/types';
 import sample from '../../machines/drain-pump/machine.json';
 import { toQuizMachine } from '../../src/quiz/model';
-import { mountQuiz } from '../../src/quiz/ui/panel';
+import { mountQuiz, type QuizUI } from '../../src/quiz/ui/panel';
 import type { PortState, ViewerPort } from '../../src/quiz/ports';
+import type { Question } from '../../src/quiz/model';
 import { storageKey, type StorageLike } from '../../src/quiz/storage';
 
 const qm = toQuizMachine(sample as unknown as Machine);
@@ -28,9 +29,21 @@ function mem(): StorageLike & { d: Map<string, string> } {
 }
 const $ = (el: HTMLElement, id: string) => el.querySelector<HTMLElement>(`[data-testid=${id}]`)!;
 
+/** The session is seeded by the clock and need not hold every kind: try fixed seeds until it does. */
+function startWith(el: HTMLElement, ui: QuizUI, kind: Question['kind']) {
+  for (let seed = 0; seed < 100; seed++) {
+    vi.spyOn(Date, 'now').mockReturnValue(seed);
+    $(el, 'start').click();
+    if (ui.state.phase === 'asking' && ui.state.questions.some((q) => q.kind === kind)) return;
+    $(el, 'quit').click();
+  }
+  throw new Error(`no ${kind} question in any session`);
+}
+
 describe('quiz panel', () => {
   let el: HTMLElement; let v: ReturnType<typeof fakeViewer>; let b: ReturnType<typeof mem>;
   beforeEach(() => { document.body.innerHTML = '<aside id="quiz"></aside>'; el = document.getElementById('quiz')!; v = fakeViewer(); b = mem(); });
+  afterEach(() => { vi.restoreAllMocks(); });
 
   it('plays a full session, flashes feedback, persists progress', () => {
     const ui = mountQuiz(el, qm, v, b);
@@ -42,7 +55,9 @@ describe('quiz panel', () => {
       const st = ui.state; if (st.phase !== 'asking') throw new Error('expected asking');
       const q = st.questions[st.index]!;
       if (q.kind === 'identify-part') expect(v.store.state.selectedId).toBe(q.answer);
-      const wrong = i === 1;
+      // Miss the last question: the session is seeded by the clock and may ask a part twice,
+      // and a later correct answer would take it off the weak list checked below.
+      const wrong = i === 9;
       const pickId = wrong ? q.options.find((o) => o !== q.answer)! : q.answer;
       el.querySelector<HTMLElement>(`[data-testid=option][data-part="${pickId}"]`)!.click();
       expect($(el, 'feedback').textContent).toContain(wrong ? 'Not quite' : 'Correct');
@@ -65,7 +80,7 @@ describe('quiz panel', () => {
   });
 
   it('keeps the highlight on the question part and ignores stray clicks in identify mode', () => {
-    const ui = mountQuiz(el, qm, v, b); ui.open(); $(el, 'start').click();
+    const ui = mountQuiz(el, qm, v, b); ui.open(); startWith(el, ui, 'identify-part');
     for (let i = 0; i < 10; i++) {
       const st = ui.state; if (st.phase !== 'asking') break;
       const q = st.questions[st.index]!;
@@ -93,7 +108,7 @@ describe('quiz panel', () => {
   it('pick-in-3D answers via selection and shows no options', () => {
     const ui = mountQuiz(el, qm, v, b); ui.open();
     el.querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
-    $(el, 'start').click();
+    startWith(el, ui, 'which-part-does');
     for (let i = 0; i < 10; i++) {
       const st = ui.state; if (st.phase !== 'asking') break;
       const q = st.questions[st.index]!;
