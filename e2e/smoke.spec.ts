@@ -2,6 +2,19 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect } from '@playwright/test';
 
+test('intro: title alone, then the bars', async ({ page }) => {
+  await page.goto('/?machine=drain-pump');
+  const brand = page.getByRole('heading', { name: 'Éclaté' });
+  await expect(brand).toBeVisible();
+  for (const id of ['#controls', '#sheets', '#panel']) await expect(page.locator(id)).toBeHidden();
+  await expect(page.locator('canvas')).toHaveCount(0);
+
+  for (const id of ['#controls', '#sheets', '#panel']) await expect(page.locator(id)).toBeVisible();
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect.poll(async () => (await brand.boundingBox())!.y).toBeLessThan(60);
+  await expect.poll(async () => (await brand.boundingBox())!.x).toBeLessThan(60);
+});
+
 test('viewer smoke', async ({ page, isMobile }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));

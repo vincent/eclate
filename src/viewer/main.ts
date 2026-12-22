@@ -1,7 +1,3 @@
-import '@fontsource/dosis/400.css';
-import '@fontsource/dosis/500.css';
-import '@fontsource/dosis/600.css';
-import './ui/blueprint.css';
 import { machines } from 'virtual:machines';
 import { validateMachine } from '../machine/validate';
 import type { Machine } from '../machine/types';
@@ -17,6 +13,10 @@ import { mountQuiz, type QuizUI } from '../quiz/ui/panel';
 
 const $ = (id: string) => document.getElementById(id)!;
 const DEFAULT_ID = 'drain-pump';
+const INTRO_MS = 3000;
+
+// The title holds the page alone first. The first machine loads behind it and flies in as the bars appear.
+const intro = new Promise<void>((done) => setTimeout(() => { document.body.classList.remove('intro'); done(); }, INTRO_MS));
 
 function showError(msg: string): void {
   const e = $('error'); e.style.display = 'block'; e.textContent = msg;
@@ -94,6 +94,7 @@ async function show(id: string, push: boolean): Promise<void> {
   let loaded: Loaded;
   try { loaded = await load(id); }
   catch (e) { if (mine === token) showError(String(e instanceof Error ? e.message : e)); return; }
+  await intro;
   if (mine !== token) return; // a newer request superseded this one
   clearError();
   const explode = current?.viewer.explodeTarget ?? 0;
