@@ -1,0 +1,571 @@
+{
+  "$schema": "../../schema/machine.schema.json",
+  "schemaVersion": 1,
+  "id": "doe-hdbk-1018-156",
+  "name": "Pinch valve",
+  "lang": "en",
+  "model": "model.glb",
+  "parts": [
+    {
+      "id": "sleeve",
+      "name": "Sleeve (valve body)",
+      "mesh": "Sleeve",
+      "group": "flow path",
+      "summary": "A moulded rubber tube that carries the fluid and gets squeezed.",
+      "howItWorks": "The sleeve is the actual valve body, made of rubber or plastic that resists abrasion. Squeezing it narrows the flow path, while the fluid never touches the operating mechanism, which avoids metal contamination.",
+      "explode": [
+        0,
+        -0.073,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "order": 8
+      }
+    },
+    {
+      "id": "inlet-flange",
+      "name": "Inlet flange",
+      "mesh": "InletFlange",
+      "group": "flow path",
+      "summary": "A bolted ring joining the valve to the upstream pipe.",
+      "howItWorks": "Sleeves can have flanged ends with standard dimensions. Bolts through the ring's holes clamp the valve to the matching pipe flange, so the incoming fluid passes straight into the sleeve without leaking.",
+      "explode": [
+        -0.123,
+        0,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "order": 0
+      }
+    },
+    {
+      "id": "outlet-flange",
+      "name": "Outlet flange",
+      "mesh": "OutletFlange",
+      "group": "flow path",
+      "summary": "A bolted ring joining the valve to the downstream pipe.",
+      "howItWorks": "It clamps the far end of the sleeve to the next pipe flange. Because an open sleeve is smooth inside, slurries and suspended solids leave the valve with almost no obstruction.",
+      "explode": [
+        0.123,
+        0,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "order": 0
+      }
+    },
+    {
+      "id": "handwheel-nut",
+      "name": "Handwheel nut",
+      "mesh": "HandwheelNut",
+      "group": "operator",
+      "summary": "The nut that holds the handwheel on top of the stem.",
+      "howItWorks": "Tightened onto the end of the stem, it keeps the wheel seated. That way the turning effort applied by the operator reaches the stem instead of the wheel slipping or lifting off.",
+      "explode": [
+        0,
+        1.383,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 0,
+        "parent": "handwheel"
+      }
+    },
+    {
+      "id": "handwheel",
+      "name": "Handwheel",
+      "mesh": "Handwheel",
+      "group": "operator",
+      "summary": "The spoked wheel an operator turns to open or close.",
+      "howItWorks": "Turning the wheel rotates the threaded stem, which moves the pinching device down or up. Partial turns throttle the flow, usefully between about 10% and 95% of rated capacity.",
+      "explode": [
+        0,
+        1.31,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 1,
+        "parent": "stem"
+      }
+    },
+    {
+      "id": "stem-bushing",
+      "name": "Stem bushing",
+      "mesh": "StemBushing",
+      "group": "operator",
+      "summary": "A threaded collar in the top that the stem screws through.",
+      "howItWorks": "It stays fixed in the top plate while the stem turns inside it. The matching threads convert rotation of the handwheel into straight vertical travel, with enough force to squeeze the rubber.",
+      "explode": [
+        0,
+        1.27,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 2,
+        "parent": "top-plate"
+      }
+    },
+    {
+      "id": "stem",
+      "name": "Stem",
+      "mesh": "Stem",
+      "group": "operator",
+      "summary": "The threaded shaft linking the handwheel to the pinching device.",
+      "howItWorks": "As it screws down, its lower end pushes the pinching device against the sleeve. Screwing it back up lifts the device, and the resilient sleeve can open again to pass the flow.",
+      "explode": [
+        0,
+        0.992,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 3
+      }
+    },
+    {
+      "id": "top-plate",
+      "name": "Top plate",
+      "mesh": "TopPlate",
+      "group": "casing",
+      "summary": "The lid of the casing that supports the stem.",
+      "howItWorks": "It closes the top of the casing and holds the threaded bushing. When the stem presses down on the sleeve, the upward reaction is taken by this plate and passed into the casing walls.",
+      "explode": [
+        0,
+        0.723,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 4
+      }
+    },
+    {
+      "id": "pinch-bar",
+      "name": "Upper pinch bar",
+      "mesh": "Compressor",
+      "group": "pinching",
+      "summary": "The moving bar that presses down on the rubber sleeve.",
+      "howItWorks": "This is the pinching device. Driven by the stem, its rounded edge flattens the sleeve to throttle or shut off flow. It stays entirely outside the fluid, so corrosive liquids cannot attack it.",
+      "explode": [
+        0,
+        0.805,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 5
+      }
+    },
+    {
+      "id": "guide-rods",
+      "name": "Guide rods",
+      "mesh": "GuideRods",
+      "group": "pinching",
+      "summary": "Two upright rods that keep the moving bar straight.",
+      "howItWorks": "The upper bar slides along them through a hole at each end. They stop it twisting as the stem turns, so it meets the sleeve squarely and pinches evenly across its width.",
+      "explode": [
+        0,
+        0.521,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 6
+      }
+    },
+    {
+      "id": "lower-bar",
+      "name": "Lower pinch bar",
+      "mesh": "LowerBar",
+      "group": "pinching",
+      "summary": "The fixed bar under the sleeve that resists the squeeze.",
+      "howItWorks": "It supports the underside of the sleeve directly below the moving bar. The rubber is trapped between the two, so downward force from the stem closes the passage instead of just bending the sleeve.",
+      "explode": [
+        0,
+        -0.182,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "order": 7
+      }
+    },
+    {
+      "id": "casing-front",
+      "name": "Front casing half",
+      "mesh": "CasingFront",
+      "group": "casing",
+      "summary": "The front shell around the mechanism, with an inspection window.",
+      "howItWorks": "Together with the back half it surrounds the sleeve and keeps the moving parts aligned. The casing carries the mechanical loads but does not normally contain the fluid, which stays inside the sleeve.",
+      "explode": [
+        0,
+        0,
+        0.203
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "order": 6
+      }
+    },
+    {
+      "id": "casing-back",
+      "name": "Back casing half",
+      "mesh": "CasingBack",
+      "group": "casing",
+      "summary": "The rear shell that completes the frame around the sleeve.",
+      "howItWorks": "Its end walls have semicircular openings that support the sleeve where it leaves the casing. Its side and floor tie the lower pinch bar and top plate into one rigid frame.",
+      "explode": [
+        0,
+        0,
+        -0.203
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "order": 6
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "inflow",
+      "from": "inlet-flange",
+      "to": "sleeve",
+      "type": "fluid",
+      "direction": "forward",
+      "label": "Fluid enters"
+    },
+    {
+      "id": "outflow",
+      "from": "sleeve",
+      "to": "outlet-flange",
+      "type": "fluid",
+      "direction": "forward",
+      "label": "Fluid leaves"
+    },
+    {
+      "id": "nut-wheel",
+      "from": "handwheel-nut",
+      "to": "handwheel",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Retains"
+    },
+    {
+      "id": "wheel-stem",
+      "from": "handwheel",
+      "to": "stem",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Transmits turning"
+    },
+    {
+      "id": "stem-thread",
+      "from": "stem",
+      "to": "stem-bushing",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Threaded fit"
+    },
+    {
+      "id": "bushing-plate",
+      "from": "stem-bushing",
+      "to": "top-plate",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Fixed in place"
+    },
+    {
+      "id": "stem-bar",
+      "from": "stem",
+      "to": "pinch-bar",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Pushes and lifts"
+    },
+    {
+      "id": "bar-sleeve",
+      "from": "pinch-bar",
+      "to": "sleeve",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Squeezes"
+    },
+    {
+      "id": "lower-sleeve",
+      "from": "lower-bar",
+      "to": "sleeve",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Supports from below"
+    },
+    {
+      "id": "rods-bar",
+      "from": "guide-rods",
+      "to": "pinch-bar",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Guides travel"
+    },
+    {
+      "id": "rods-lower",
+      "from": "guide-rods",
+      "to": "lower-bar",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Located together"
+    },
+    {
+      "id": "plate-front",
+      "from": "top-plate",
+      "to": "casing-front",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Joined"
+    },
+    {
+      "id": "plate-back",
+      "from": "top-plate",
+      "to": "casing-back",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Joined"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "id-sleeve",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "What is the highlighted tube?",
+      "target": "sleeve",
+      "choices": [
+        "sleeve",
+        "stem-bushing",
+        "guide-rods",
+        "inlet-flange"
+      ]
+    },
+    {
+      "id": "id-handwheel",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "Name the highlighted part at the top.",
+      "target": "handwheel",
+      "choices": [
+        "handwheel",
+        "outlet-flange",
+        "top-plate"
+      ]
+    },
+    {
+      "id": "id-stem",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "What is the highlighted shaft?",
+      "target": "stem",
+      "choices": [
+        "stem",
+        "guide-rods",
+        "lower-bar"
+      ]
+    },
+    {
+      "id": "id-top-plate",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Which casing piece is highlighted?",
+      "target": "top-plate",
+      "choices": [
+        "top-plate",
+        "casing-front",
+        "casing-back"
+      ]
+    },
+    {
+      "id": "does-pinch",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part moves down to squeeze the flow shut?",
+      "answer": "pinch-bar",
+      "distractors": [
+        "lower-bar",
+        "casing-back",
+        "inlet-flange"
+      ],
+      "explanation": "The upper pinch bar is driven by the stem against the sleeve."
+    },
+    {
+      "id": "does-contact",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Inside the casing, which part does the fluid actually touch?",
+      "answer": "sleeve",
+      "distractors": [
+        "casing-front",
+        "pinch-bar",
+        "stem"
+      ],
+      "explanation": "The moulded sleeve is referred to as the valve body."
+    },
+    {
+      "id": "does-thread",
+      "kind": "which-part-does",
+      "difficulty": 3,
+      "prompt": "Which fixed part turns the stem's rotation into vertical travel?",
+      "answer": "stem-bushing",
+      "distractors": [
+        "handwheel-nut",
+        "guide-rods",
+        "lower-bar"
+      ],
+      "explanation": "The stem screws through its matching thread."
+    },
+    {
+      "id": "does-guide",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "What stops the moving bar from twisting?",
+      "answer": "guide-rods",
+      "distractors": [
+        "stem",
+        "handwheel-nut",
+        "outlet-flange"
+      ],
+      "explanation": "The bar slides along the two rods."
+    },
+    {
+      "id": "does-anvil",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part holds the sleeve from underneath while it is squeezed?",
+      "answer": "lower-bar",
+      "distractors": [
+        "pinch-bar",
+        "top-plate",
+        "stem-bushing"
+      ],
+      "explanation": "It is the fixed side of the pinch."
+    },
+    {
+      "id": "does-inlet",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part connects the upstream pipe?",
+      "answer": "inlet-flange",
+      "distractors": [
+        "outlet-flange",
+        "casing-back",
+        "top-plate"
+      ],
+      "explanation": "Fluid enters through this end."
+    },
+    {
+      "id": "does-outlet",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part connects the downstream pipe?",
+      "answer": "outlet-flange",
+      "distractors": [
+        "inlet-flange",
+        "sleeve",
+        "guide-rods"
+      ],
+      "explanation": "Fluid leaves through this end."
+    },
+    {
+      "id": "does-nut",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part keeps the wheel from coming off?",
+      "answer": "handwheel-nut",
+      "distractors": [
+        "stem-bushing",
+        "top-plate",
+        "lower-bar"
+      ],
+      "explanation": "It is tightened on the end of the stem."
+    },
+    {
+      "id": "id-front",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Which shell is highlighted?",
+      "target": "casing-front",
+      "choices": [
+        "casing-front",
+        "casing-back",
+        "top-plate"
+      ]
+    },
+    {
+      "id": "id-back",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Name the highlighted half of the frame.",
+      "target": "casing-back",
+      "choices": [
+        "casing-back",
+        "casing-front",
+        "lower-bar"
+      ]
+    }
+  ]
+}

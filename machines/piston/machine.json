@@ -1,0 +1,603 @@
+{
+  "$schema": "../../schema/machine.schema.json",
+  "schemaVersion": 1,
+  "id": "piston",
+  "name": "Piston and connecting rod",
+  "lang": "en",
+  "model": "model.glb",
+  "parts": [
+    {
+      "id": "piston",
+      "name": "Piston",
+      "mesh": "Piston",
+      "group": "piston",
+      "summary": "The plug that expanding combustion gases push down the cylinder.",
+      "howItWorks": "It turns the energy of expanding gases into mechanical energy. It rides inside a cylinder liner or sleeve and is commonly made of aluminium or cast iron alloy.",
+      "explode": [
+        0,
+        0.024,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 11
+      }
+    },
+    {
+      "id": "top-compression-ring",
+      "name": "Top compression ring",
+      "mesh": "CompressionRingTop",
+      "group": "rings",
+      "summary": "The uppermost metal ring, closest to the burning gases.",
+      "howItWorks": "It presses outward against the cylinder wall to stop combustion gases bypassing the piston. Its split lets it expand into contact and be fitted into its groove.",
+      "explode": [
+        0,
+        0.065,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 7,
+        "parent": "piston"
+      }
+    },
+    {
+      "id": "second-compression-ring",
+      "name": "Second compression ring",
+      "mesh": "CompressionRingSecond",
+      "group": "rings",
+      "summary": "A backup gas seal sitting just below the top ring.",
+      "howItWorks": "It catches combustion gases that leak past the top ring. Using several narrow rings seals the piston against the cylinder while keeping friction to a minimum.",
+      "explode": [
+        0,
+        0.048,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 8,
+        "parent": "piston"
+      }
+    },
+    {
+      "id": "oil-ring",
+      "name": "Oil ring",
+      "mesh": "OilRing",
+      "group": "rings",
+      "summary": "The lower ring that controls oil on the cylinder wall.",
+      "howItWorks": "As the piston moves, it scrapes surplus lubricating oil off the cylinder wall and leaves a thin film. This limits friction while keeping oil out of the combustion space.",
+      "explode": [
+        0,
+        -0.235,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "order": 9
+      }
+    },
+    {
+      "id": "piston-pin",
+      "name": "Piston pin",
+      "mesh": "PistonPin",
+      "group": "pin",
+      "summary": "A hollow steel pin that hinges the rod to the piston.",
+      "howItWorks": "It passes through both sides of the piston and the small end of the connecting rod. It carries the gas force into the rod while letting the rod swing as the crankshaft turns.",
+      "explode": [
+        0,
+        0.024,
+        0.118
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "order": 5,
+        "parent": "piston"
+      }
+    },
+    {
+      "id": "front-circlip",
+      "name": "Front circlip",
+      "mesh": "CirclipFront",
+      "group": "pin",
+      "summary": "A springy clip that stops the pin sliding out in front.",
+      "howItWorks": "It snaps into the front end of the pin bore in the piston. It holds the piston pin in place so the pin cannot drift sideways and score the cylinder wall.",
+      "explode": [
+        0,
+        0.024,
+        0.141
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "order": 4,
+        "parent": "piston"
+      }
+    },
+    {
+      "id": "rear-circlip",
+      "name": "Rear circlip",
+      "mesh": "CirclipRear",
+      "group": "pin",
+      "summary": "A springy clip that stops the pin sliding out behind.",
+      "howItWorks": "It sits in the rear end of the pin bore, opposite the other clip. Together they trap the piston pin between them while still allowing it to turn.",
+      "explode": [
+        0,
+        0.024,
+        -0.087
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "order": 4,
+        "parent": "piston"
+      }
+    },
+    {
+      "id": "pin-bushing",
+      "name": "Small end bushing",
+      "mesh": "PinBushing",
+      "group": "rod",
+      "summary": "A bronze sleeve lining the small eye of the connecting rod.",
+      "howItWorks": "It is pressed into the rod's upper eye and surrounds the piston pin. A film of oil on its soft metal surface lets the rod rock on the pin with little wear.",
+      "explode": [
+        0,
+        -0.082,
+        -0.091
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "order": 6,
+        "parent": "connecting-rod"
+      }
+    },
+    {
+      "id": "connecting-rod",
+      "name": "Connecting rod",
+      "mesh": "ConnectingRod",
+      "group": "rod",
+      "summary": "The strong link between the piston and the crankshaft.",
+      "howItWorks": "Its small end holds the piston pin and its big end wraps the crankshaft journal. It turns the up and down movement of the piston into rotation of the crankshaft.",
+      "explode": [
+        0,
+        -0.082,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "order": 10
+      }
+    },
+    {
+      "id": "upper-bearing",
+      "name": "Upper bearing shell",
+      "mesh": "UpperBearing",
+      "group": "big-end",
+      "summary": "The half sleeve seated in the rod side of the big end.",
+      "howItWorks": "It lines the upper half of the big end bore and takes the push of the power stroke. Oil between it and the crankshaft journal keeps the metals from touching.",
+      "explode": [
+        0,
+        -0.17,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "order": 3,
+        "parent": "connecting-rod"
+      }
+    },
+    {
+      "id": "lower-bearing",
+      "name": "Lower bearing shell",
+      "mesh": "LowerBearing",
+      "group": "big-end",
+      "summary": "The half sleeve seated inside the removable rod cap.",
+      "howItWorks": "It completes the bearing around the lower half of the crankshaft journal. Its soft surface wears instead of the crankshaft and can be replaced cheaply.",
+      "explode": [
+        0,
+        -0.217,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "order": 1,
+        "parent": "rod-cap"
+      }
+    },
+    {
+      "id": "rod-cap",
+      "name": "Rod cap",
+      "mesh": "RodCap",
+      "group": "big-end",
+      "summary": "The removable lower half of the rod's big end.",
+      "howItWorks": "The big end is split so it can be fitted around the crankshaft. The cap closes over the journal from below and is clamped to the rod by two bolts.",
+      "explode": [
+        0,
+        -0.193,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "order": 2,
+        "parent": "connecting-rod"
+      }
+    },
+    {
+      "id": "left-rod-bolt",
+      "name": "Left rod bolt",
+      "mesh": "RodBoltLeft",
+      "group": "big-end",
+      "summary": "The bolt clamping the left side of the cap to the rod.",
+      "howItWorks": "It passes down through a lug on the rod into the cap. Tightened to a set torque, it stretches slightly and keeps the joint closed against the forces of the spinning engine.",
+      "explode": [
+        0,
+        0.297,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 0,
+        "parent": "connecting-rod"
+      }
+    },
+    {
+      "id": "right-rod-bolt",
+      "name": "Right rod bolt",
+      "mesh": "RodBoltRight",
+      "group": "big-end",
+      "summary": "The bolt clamping the right side of the cap to the rod.",
+      "howItWorks": "It matches the bolt on the other side so the cap is pulled down evenly. An even clamp keeps the big end bore round, which the bearing shells need.",
+      "explode": [
+        0,
+        0.297,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 0,
+        "parent": "connecting-rod"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "top-ring-piston",
+      "from": "top-compression-ring",
+      "to": "piston",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Sits in a groove"
+    },
+    {
+      "id": "second-ring-piston",
+      "from": "second-compression-ring",
+      "to": "piston",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Sits in a groove"
+    },
+    {
+      "id": "oil-ring-piston",
+      "from": "oil-ring",
+      "to": "piston",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Sits in a groove"
+    },
+    {
+      "id": "piston-to-pin",
+      "from": "piston",
+      "to": "piston-pin",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Passes on the gas force"
+    },
+    {
+      "id": "front-clip-pin",
+      "from": "front-circlip",
+      "to": "piston-pin",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Retains endways"
+    },
+    {
+      "id": "rear-clip-pin",
+      "from": "rear-circlip",
+      "to": "piston-pin",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Retains endways"
+    },
+    {
+      "id": "pin-bush",
+      "from": "piston-pin",
+      "to": "pin-bushing",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Rocks on an oil film"
+    },
+    {
+      "id": "bush-rod",
+      "from": "pin-bushing",
+      "to": "connecting-rod",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Transfers load"
+    },
+    {
+      "id": "rod-upper-shell",
+      "from": "connecting-rod",
+      "to": "upper-bearing",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Seats and supports"
+    },
+    {
+      "id": "cap-lower-shell",
+      "from": "rod-cap",
+      "to": "lower-bearing",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Seats and supports"
+    },
+    {
+      "id": "cap-rod",
+      "from": "rod-cap",
+      "to": "connecting-rod",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Closes the big end"
+    },
+    {
+      "id": "left-bolt-cap",
+      "from": "left-rod-bolt",
+      "to": "rod-cap",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Clamps"
+    },
+    {
+      "id": "right-bolt-cap",
+      "from": "right-rod-bolt",
+      "to": "rod-cap",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Clamps"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "id-piston",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "What is the highlighted part?",
+      "target": "piston",
+      "choices": [
+        "piston",
+        "rod-cap",
+        "pin-bushing",
+        "piston-pin"
+      ]
+    },
+    {
+      "id": "id-rod",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "Name the long highlighted part.",
+      "target": "connecting-rod",
+      "choices": [
+        "connecting-rod",
+        "piston-pin",
+        "left-rod-bolt",
+        "rod-cap"
+      ]
+    },
+    {
+      "id": "does-top-seal",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which ring meets the combustion gases first?",
+      "answer": "top-compression-ring",
+      "distractors": [
+        "second-compression-ring",
+        "oil-ring"
+      ],
+      "explanation": "It is nearest the piston crown."
+    },
+    {
+      "id": "does-backup-seal",
+      "kind": "which-part-does",
+      "difficulty": 3,
+      "prompt": "Which ring catches gas leaking past the top ring?",
+      "answer": "second-compression-ring",
+      "distractors": [
+        "oil-ring",
+        "top-compression-ring"
+      ],
+      "explanation": "It is the second compression ring, just below the first."
+    },
+    {
+      "id": "does-oil",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part scrapes surplus oil off the cylinder wall?",
+      "answer": "oil-ring",
+      "distractors": [
+        "top-compression-ring",
+        "lower-bearing",
+        "pin-bushing"
+      ],
+      "explanation": "The oil ring leaves only a thin film."
+    },
+    {
+      "id": "does-hinge",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part hinges the connecting rod to the piston?",
+      "answer": "piston-pin",
+      "distractors": [
+        "left-rod-bolt",
+        "rod-cap",
+        "front-circlip"
+      ],
+      "explanation": "The rod swings on the piston pin."
+    },
+    {
+      "id": "id-front-clip",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Which clip is highlighted?",
+      "target": "front-circlip",
+      "choices": [
+        "front-circlip",
+        "rear-circlip",
+        "oil-ring",
+        "pin-bushing"
+      ]
+    },
+    {
+      "id": "id-rear-clip",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Identify the highlighted retaining part.",
+      "target": "rear-circlip",
+      "choices": [
+        "rear-circlip",
+        "front-circlip",
+        "second-compression-ring",
+        "upper-bearing"
+      ]
+    },
+    {
+      "id": "does-bush",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which sleeve lets the small end rock on the pin?",
+      "answer": "pin-bushing",
+      "distractors": [
+        "upper-bearing",
+        "lower-bearing",
+        "piston-pin"
+      ],
+      "explanation": "The bushing lines the small eye of the rod."
+    },
+    {
+      "id": "id-upper-shell",
+      "kind": "identify-part",
+      "difficulty": 3,
+      "prompt": "Which bearing piece is highlighted?",
+      "target": "upper-bearing",
+      "choices": [
+        "upper-bearing",
+        "lower-bearing",
+        "pin-bushing",
+        "rod-cap"
+      ]
+    },
+    {
+      "id": "id-lower-shell",
+      "kind": "identify-part",
+      "difficulty": 3,
+      "prompt": "Name the highlighted half sleeve.",
+      "target": "lower-bearing",
+      "choices": [
+        "lower-bearing",
+        "upper-bearing",
+        "rod-cap",
+        "pin-bushing"
+      ]
+    },
+    {
+      "id": "does-cap",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part comes off so the rod can fit around the crankshaft?",
+      "answer": "rod-cap",
+      "distractors": [
+        "piston-pin",
+        "piston",
+        "upper-bearing"
+      ],
+      "explanation": "The big end is split, and the cap is its lower half."
+    },
+    {
+      "id": "id-left-bolt",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Which fastener is highlighted?",
+      "target": "left-rod-bolt",
+      "choices": [
+        "left-rod-bolt",
+        "right-rod-bolt",
+        "piston-pin",
+        "front-circlip"
+      ]
+    },
+    {
+      "id": "id-right-bolt",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Name the highlighted fastener.",
+      "target": "right-rod-bolt",
+      "choices": [
+        "right-rod-bolt",
+        "left-rod-bolt",
+        "piston-pin",
+        "rear-circlip"
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 Educational web game: explode a 3D machine, learn each part, take quizzes. Static site: TypeScript, three.js, Vite.
 
 ## Commands
-- `npm run dev`, then `/?machine=<id>` (default `drain-pump`). Add `&debug` to expose `window.__eclate`.
+- `npm run dev`, then `/?machine=<id>` (without it: `tm-9-6115-664-31` at 50% explode). Add `&debug` to expose `window.__eclate`.
 - `npm run typecheck`, `npm test` (vitest), `npm run test:e2e` (Playwright; needs `npx playwright install chromium`; also starts a dev server on :4174 with a fake claude).
 - `npm run validate:strict`: machine data, warnings fail.
 - `npm run gen:types`: regenerate types after a schema change.

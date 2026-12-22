@@ -1,0 +1,618 @@
+{
+  "$schema": "../../schema/machine.schema.json",
+  "schemaVersion": 1,
+  "id": "doe-hdbk-1018-135",
+  "name": "Gate valve",
+  "lang": "en",
+  "model": "model.glb",
+  "parts": [
+    {
+      "id": "body",
+      "name": "Body",
+      "mesh": "Body",
+      "group": "pressure shell",
+      "summary": "The main casing that carries the flow and houses the disk.",
+      "howItWorks": "Flanged at both ends, it bolts into the pipeline. Fluid passes straight through its bore, and seat surfaces inside give the lowered disk something to seal against.",
+      "explode": [
+        0,
+        -0.098,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "order": 9
+      }
+    },
+    {
+      "id": "disk",
+      "name": "Disk",
+      "mesh": "Disk",
+      "group": "flow control",
+      "summary": "The gate that slides across the bore to stop the flow.",
+      "howItWorks": "Turning the stem moves the disk across the flow path. Lowered, it presses against the seats and shuts off flow. Raised, it clears the bore, leaving an almost straight passage.",
+      "explode": [
+        0,
+        0.442,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 8
+      }
+    },
+    {
+      "id": "stem",
+      "name": "Stem",
+      "mesh": "Stem",
+      "group": "operator",
+      "summary": "The threaded shaft that links the handwheel to the disk.",
+      "howItWorks": "It turns with the handwheel. Its lower threads screw into the disk, converting rotation into the up and down travel of the gate, while the stem itself stays at the same height.",
+      "explode": [
+        0,
+        0.621,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 7
+      }
+    },
+    {
+      "id": "bonnet-gasket",
+      "name": "Bonnet gasket",
+      "mesh": "BonnetGasket",
+      "group": "seals",
+      "summary": "A flat ring that seals the joint between body and bonnet.",
+      "howItWorks": "Bolt force squeezes this soft ring between the two machined faces. It fills tiny surface irregularities so that pressurised fluid cannot leak out through the joint.",
+      "explode": [
+        0,
+        1.214,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 6
+      }
+    },
+    {
+      "id": "bonnet",
+      "name": "Bonnet",
+      "mesh": "Bonnet",
+      "group": "pressure shell",
+      "summary": "The removable cover that closes the top of the valve.",
+      "howItWorks": "Bolted to the body, it encloses the space the disk rises into and guides the stem out. Its top forms the stuffing box. Removing it gives access to the internal parts.",
+      "explode": [
+        0,
+        1.313,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 5
+      }
+    },
+    {
+      "id": "bonnet-bolts",
+      "name": "Bonnet bolts",
+      "mesh": "BonnetBolts",
+      "group": "fasteners",
+      "summary": "A circle of bolts that clamps the bonnet onto the body.",
+      "howItWorks": "Tightened evenly around the joint, they hold the bonnet against internal pressure and keep the gasket compressed. They must be removed before the valve can be opened up for maintenance.",
+      "explode": [
+        0,
+        1.711,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 4
+      }
+    },
+    {
+      "id": "packing",
+      "name": "Packing material",
+      "mesh": "Packing",
+      "group": "seals",
+      "summary": "Soft rings around the stem that stop fluid leaking out.",
+      "howItWorks": "The rings sit in the stuffing box around the stem. When squeezed from above they swell inward and outward, sealing against the stem and box wall while still letting the stem turn.",
+      "explode": [
+        0,
+        1.644,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 3
+      }
+    },
+    {
+      "id": "packing-gland",
+      "name": "Packing gland",
+      "mesh": "PackingGland",
+      "group": "seals",
+      "summary": "A bolted follower that squeezes the packing into the stuffing box.",
+      "howItWorks": "Its sleeve enters the stuffing box and bears on the packing. Tightening the nuts draws the flange down, raising the sealing force; it can be tightened further if the stem starts to leak.",
+      "explode": [
+        0,
+        2.073,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 2
+      }
+    },
+    {
+      "id": "handwheel",
+      "name": "Handwheel",
+      "mesh": "Handwheel",
+      "group": "operator",
+      "summary": "The spoked wheel an operator turns to open or close the valve.",
+      "howItWorks": "Its large rim gives leverage, so hand force produces enough torque to turn the stem. Many turns are needed for full travel, so the valve opens and closes slowly.",
+      "explode": [
+        0,
+        2.132,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 1
+      }
+    },
+    {
+      "id": "handwheel-nut",
+      "name": "Handwheel nut",
+      "mesh": "HandwheelNut",
+      "group": "fasteners",
+      "summary": "The nut on top that holds the wheel on the stem.",
+      "howItWorks": "It screws onto the threaded tip of the stem and clamps the hub of the wheel in place, so the wheel cannot lift off while it is being turned.",
+      "explode": [
+        0,
+        2.23,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 0
+      }
+    },
+    {
+      "id": "inlet-flange",
+      "name": "Inlet pipe flange",
+      "mesh": "InletFlange",
+      "group": "pipe connection",
+      "summary": "The bolted pipe end that delivers fluid into the valve.",
+      "howItWorks": "Its flange matches the one on the valve end. A ring of bolts and nuts pulls the two together, making a strong joint that can be undone to remove the valve from the line.",
+      "explode": [
+        -0.251,
+        0,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "order": 0
+      }
+    },
+    {
+      "id": "inlet-gasket",
+      "name": "Inlet gasket",
+      "mesh": "InletGasket",
+      "group": "seals",
+      "summary": "A sealing ring between the supply pipe and the valve.",
+      "howItWorks": "Compressed between the two flange faces on the supply side, it closes any gap around the bore so fluid entering the valve cannot escape at the joint.",
+      "explode": [
+        -0.098,
+        0,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "order": 1
+      }
+    },
+    {
+      "id": "outlet-flange",
+      "name": "Outlet pipe flange",
+      "mesh": "OutletFlange",
+      "group": "pipe connection",
+      "summary": "The bolted pipe end that carries fluid away from the valve.",
+      "howItWorks": "It bolts to the far end of the valve and continues the pipeline. When the gate is fully raised, fluid leaves through it with very little pressure lost on the way.",
+      "explode": [
+        0.251,
+        0,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "order": 0
+      }
+    },
+    {
+      "id": "outlet-gasket",
+      "name": "Outlet gasket",
+      "mesh": "OutletGasket",
+      "group": "seals",
+      "summary": "A sealing ring between the valve and the downstream pipe.",
+      "howItWorks": "Squeezed by the flange bolts on the downstream side, this thin ring takes up unevenness in the metal faces and keeps the joint tight under line pressure.",
+      "explode": [
+        0.098,
+        0,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "order": 1
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "inlet-flange-gasket",
+      "from": "inlet-flange",
+      "to": "inlet-gasket",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Compresses the seal"
+    },
+    {
+      "id": "inlet-gasket-body",
+      "from": "inlet-gasket",
+      "to": "body",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Seals the upstream joint"
+    },
+    {
+      "id": "inlet-flow",
+      "from": "inlet-flange",
+      "to": "body",
+      "type": "fluid",
+      "direction": "forward",
+      "label": "Flow in"
+    },
+    {
+      "id": "outlet-flow",
+      "from": "body",
+      "to": "outlet-flange",
+      "type": "fluid",
+      "direction": "forward",
+      "label": "Flow out"
+    },
+    {
+      "id": "outlet-gasket-body",
+      "from": "outlet-gasket",
+      "to": "body",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Seals the downstream joint"
+    },
+    {
+      "id": "outlet-flange-gasket",
+      "from": "outlet-flange",
+      "to": "outlet-gasket",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Compresses the seal"
+    },
+    {
+      "id": "disk-body",
+      "from": "disk",
+      "to": "body",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Seats to shut off flow"
+    },
+    {
+      "id": "stem-disk",
+      "from": "stem",
+      "to": "disk",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Threads raise and lower"
+    },
+    {
+      "id": "handwheel-stem",
+      "from": "handwheel",
+      "to": "stem",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Transmits torque"
+    },
+    {
+      "id": "nut-handwheel",
+      "from": "handwheel-nut",
+      "to": "handwheel",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Retains"
+    },
+    {
+      "id": "gland-packing",
+      "from": "packing-gland",
+      "to": "packing",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Squeezes down"
+    },
+    {
+      "id": "packing-stem",
+      "from": "packing",
+      "to": "stem",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Seals while allowing rotation"
+    },
+    {
+      "id": "packing-bonnet",
+      "from": "packing",
+      "to": "bonnet",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Sits inside the stuffing box"
+    },
+    {
+      "id": "bolts-bonnet",
+      "from": "bonnet-bolts",
+      "to": "bonnet",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Clamps down"
+    },
+    {
+      "id": "bonnet-gasket-seal",
+      "from": "bonnet",
+      "to": "bonnet-gasket",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Presses on the seal"
+    },
+    {
+      "id": "gasket-body",
+      "from": "bonnet-gasket",
+      "to": "body",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Seals the top joint"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "id-body",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "What is the highlighted part?",
+      "target": "body",
+      "choices": [
+        "body",
+        "bonnet",
+        "outlet-flange",
+        "disk"
+      ]
+    },
+    {
+      "id": "id-bonnet",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "Name the highlighted cover.",
+      "target": "bonnet",
+      "choices": [
+        "bonnet",
+        "body",
+        "packing-gland",
+        "handwheel"
+      ]
+    },
+    {
+      "id": "id-handwheel-nut",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "What is this small highlighted part?",
+      "target": "handwheel-nut",
+      "choices": [
+        "handwheel-nut",
+        "bonnet-bolts",
+        "packing-gland",
+        "packing"
+      ]
+    },
+    {
+      "id": "does-shutoff",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part blocks the bore to stop the flow?",
+      "answer": "disk",
+      "distractors": [
+        "stem",
+        "bonnet",
+        "handwheel"
+      ],
+      "explanation": "The disk slides across the flow path and seals against the seats."
+    },
+    {
+      "id": "does-operate",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part does the operator turn by hand?",
+      "answer": "handwheel",
+      "distractors": [
+        "disk",
+        "body",
+        "packing-gland"
+      ],
+      "explanation": "Its wide rim provides the leverage to turn the stem."
+    },
+    {
+      "id": "does-motion",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part turns rotation into travel of the gate through its threads?",
+      "answer": "stem",
+      "distractors": [
+        "bonnet-bolts",
+        "handwheel-nut",
+        "body"
+      ],
+      "explanation": "The stem's lower threads screw into the disk and move it."
+    },
+    {
+      "id": "does-stem-seal",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part stops leakage along the moving stem?",
+      "answer": "packing",
+      "distractors": [
+        "bonnet-gasket",
+        "inlet-gasket",
+        "disk"
+      ],
+      "explanation": "Compressed packing in the stuffing box seals around the stem."
+    },
+    {
+      "id": "does-compress",
+      "kind": "which-part-does",
+      "difficulty": 3,
+      "prompt": "Which part do you tighten if the stem starts to leak?",
+      "answer": "packing-gland",
+      "distractors": [
+        "bonnet-bolts",
+        "handwheel-nut",
+        "outlet-flange"
+      ],
+      "explanation": "Drawing the gland down squeezes the packing harder."
+    },
+    {
+      "id": "does-clamp",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which parts hold the cover onto the body?",
+      "answer": "bonnet-bolts",
+      "distractors": [
+        "handwheel-nut",
+        "packing-gland",
+        "stem"
+      ],
+      "explanation": "They clamp the bonnet and keep its gasket compressed."
+    },
+    {
+      "id": "does-top-seal",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part seals the joint between the body and its cover?",
+      "answer": "bonnet-gasket",
+      "distractors": [
+        "packing",
+        "inlet-gasket",
+        "outlet-gasket"
+      ],
+      "explanation": "It is squeezed between the body and bonnet faces."
+    },
+    {
+      "id": "id-inlet-flange",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Flow runs from inlet to outlet. What is highlighted?",
+      "target": "inlet-flange",
+      "choices": [
+        "inlet-flange",
+        "outlet-flange",
+        "body",
+        "inlet-gasket"
+      ]
+    },
+    {
+      "id": "id-outlet-flange",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Which pipe connection is highlighted?",
+      "target": "outlet-flange",
+      "choices": [
+        "outlet-flange",
+        "inlet-flange",
+        "outlet-gasket",
+        "body"
+      ]
+    },
+    {
+      "id": "does-inlet-seal",
+      "kind": "which-part-does",
+      "difficulty": 3,
+      "prompt": "Which part seals the upstream pipe joint?",
+      "answer": "inlet-gasket",
+      "distractors": [
+        "outlet-gasket",
+        "bonnet-gasket",
+        "packing"
+      ],
+      "explanation": "It sits between the supply flange and the body."
+    },
+    {
+      "id": "does-outlet-seal",
+      "kind": "which-part-does",
+      "difficulty": 3,
+      "prompt": "Which part seals the downstream pipe joint?",
+      "answer": "outlet-gasket",
+      "distractors": [
+        "inlet-gasket",
+        "bonnet-gasket",
+        "packing"
+      ],
+      "explanation": "It sits between the body and the downstream flange."
+    }
+  ]
+}

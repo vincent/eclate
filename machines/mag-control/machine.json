@@ -1,0 +1,567 @@
+{
+  "$schema": "../../schema/machine.schema.json",
+  "schemaVersion": 1,
+  "id": "mag-control",
+  "name": "Three-phase magnetic controller",
+  "lang": "en",
+  "model": "model.glb",
+  "parts": [
+    {
+      "id": "base",
+      "name": "Mounting frame",
+      "mesh": "Base",
+      "group": "structure",
+      "summary": "The back frame that holds every other part of the controller.",
+      "howItWorks": "It keeps the magnet, terminals and overload parts fixed in line with each other. A keyhole tab at the top lets the whole controller hang on a mounting screw.",
+      "explode": [
+        0,
+        0,
+        -0.034
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "order": 6
+      }
+    },
+    {
+      "id": "magnet-core",
+      "name": "Stationary magnet",
+      "mesh": "MagnetCore",
+      "group": "operating magnet",
+      "summary": "A fixed iron core that becomes a magnet when the coil is powered.",
+      "howItWorks": "The coil's current magnetizes this iron, which concentrates the magnetic field and pulls the armature towards it. When the current stops, the pull disappears and the armature can drop back.",
+      "explode": [
+        0,
+        0,
+        0.042
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "order": 5
+      }
+    },
+    {
+      "id": "coil",
+      "name": "Operating coil",
+      "mesh": "Coil",
+      "group": "operating magnet",
+      "summary": "A wire winding that creates the magnetic force closing the contacts.",
+      "howItWorks": "Control voltage, marked 120 V 60 Hz here, drives current through many turns of wire. The resulting field closes the controller, so a small control circuit can switch a much larger three-phase load.",
+      "explode": [
+        0,
+        0,
+        0.075
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "order": 4,
+        "parent": "magnet-core"
+      }
+    },
+    {
+      "id": "coil-terminals",
+      "name": "Coil terminals",
+      "mesh": "CoilTerminals",
+      "group": "control circuit",
+      "summary": "Two screws where the control circuit wires connect to the coil.",
+      "howItWorks": "The control wiring lands on these two screws, separate from the power terminals. Applying voltage across them energizes the winding; removing it lets the controller open.",
+      "explode": [
+        0,
+        0,
+        0.171
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "order": 1
+      }
+    },
+    {
+      "id": "armature",
+      "name": "Armature",
+      "mesh": "Armature",
+      "group": "operating magnet",
+      "summary": "The moving iron piece that is pulled in by the magnet.",
+      "howItWorks": "Magnetic force draws it towards the fixed core. It is mechanically linked to the contacts, so that single movement operates the three power contacts and the auxiliary contacts together.",
+      "explode": [
+        0,
+        0,
+        0.105
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "order": 3
+      }
+    },
+    {
+      "id": "moving-contacts",
+      "name": "Moving power contacts",
+      "mesh": "MovingContacts",
+      "group": "power circuit",
+      "summary": "Three contacts that move together to complete all three phases.",
+      "howItWorks": "An insulating carrier holds one contact per phase. When the armature moves, all three meet their fixed partners at the same moment, connecting the line side to the overloads and the load.",
+      "explode": [
+        0,
+        0,
+        0.139
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "order": 2,
+        "parent": "armature"
+      }
+    },
+    {
+      "id": "line-terminals",
+      "name": "Line terminals L1, L2, L3",
+      "mesh": "LineTerminals",
+      "group": "power circuit",
+      "summary": "Where the three incoming supply wires are connected.",
+      "howItWorks": "Each screw terminal receives one phase of the supply and leads to a fixed contact. Power waits here until the moving contacts close the gap. These terminals can stay live while the motor is stopped.",
+      "explode": [
+        0,
+        0.134,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 2
+      }
+    },
+    {
+      "id": "aux-contacts",
+      "name": "Auxiliary holding contacts",
+      "mesh": "AuxContacts",
+      "group": "control circuit",
+      "summary": "Small contacts, moved with the main ones, used in control wiring.",
+      "howItWorks": "They operate with the armature but carry only control current. A normally open one is typically wired across the start button, so the coil stays powered after the button is released.",
+      "explode": [
+        -0.06,
+        0,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "order": 2
+      }
+    },
+    {
+      "id": "cover",
+      "name": "Front cover and nameplate",
+      "mesh": "Cover",
+      "group": "structure",
+      "summary": "An insulating front cover that carries the controller's rating plate.",
+      "howItWorks": "It shields people from the moving and live parts behind it and keeps dirt out. The nameplate gives the model and the NEMA size, size 1 here, which states how large a load it may switch.",
+      "explode": [
+        0,
+        0,
+        0.285
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "order": 0
+      }
+    },
+    {
+      "id": "heaters",
+      "name": "Thermal overload heaters",
+      "mesh": "Heaters",
+      "group": "overload protection",
+      "summary": "Three heating elements that sense too much motor current.",
+      "howItWorks": "Each sits in series with one phase, so motor current flows through it. A sustained overcurrent produces enough heat to trip the overload contacts, while a short starting surge normally does not.",
+      "explode": [
+        0,
+        0,
+        0.213
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "order": 1
+      }
+    },
+    {
+      "id": "overload-contacts",
+      "name": "Overload contact housing",
+      "mesh": "OverloadHousing",
+      "group": "overload protection",
+      "summary": "Encloses the contacts that open when the overloads trip.",
+      "howItWorks": "These contacts are in series with the coil circuit. When a heater gets too hot, they open, the coil loses power and the main contacts drop out, disconnecting the motor.",
+      "explode": [
+        -0.085,
+        0,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "order": 3
+      }
+    },
+    {
+      "id": "reset-button",
+      "name": "Reset button",
+      "mesh": "ResetButton",
+      "group": "overload protection",
+      "summary": "The button pressed to restore the overload contacts after a trip.",
+      "howItWorks": "After a trip the contacts stay open. Once the heaters have cooled, pressing this button mechanically resets them. The cause of the overload should be found before restarting the motor.",
+      "explode": [
+        -0.085,
+        0,
+        0.034
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "order": 0,
+        "parent": "overload-contacts"
+      }
+    },
+    {
+      "id": "load-terminals",
+      "name": "Load terminals T1, T2, T3",
+      "mesh": "LoadTerminals",
+      "group": "power circuit",
+      "summary": "Where the three wires going to the motor are connected.",
+      "howItWorks": "Each terminal is fed through its own overload heater. When the controller is closed and healthy, the three phases leave from T1, T2 and T3 to the motor windings.",
+      "explode": [
+        0,
+        -0.144,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "order": 4
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "line-moving",
+      "from": "line-terminals",
+      "to": "moving-contacts",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Three phases in, when closed"
+    },
+    {
+      "id": "moving-heaters",
+      "from": "moving-contacts",
+      "to": "heaters",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Switched motor current"
+    },
+    {
+      "id": "heaters-load",
+      "from": "heaters",
+      "to": "load-terminals",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Current out to the motor"
+    },
+    {
+      "id": "heaters-overload",
+      "from": "heaters",
+      "to": "overload-contacts",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Excess heat causes a trip"
+    },
+    {
+      "id": "reset-overload",
+      "from": "reset-button",
+      "to": "overload-contacts",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Recloses after a trip"
+    },
+    {
+      "id": "overload-coil",
+      "from": "overload-contacts",
+      "to": "coil",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Breaks the control circuit"
+    },
+    {
+      "id": "terminals-coil",
+      "from": "coil-terminals",
+      "to": "coil",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Control voltage"
+    },
+    {
+      "id": "aux-terminals",
+      "from": "aux-contacts",
+      "to": "coil-terminals",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Holds the control circuit closed"
+    },
+    {
+      "id": "coil-core",
+      "from": "coil",
+      "to": "magnet-core",
+      "type": "signal",
+      "direction": "forward",
+      "label": "Magnetizing field"
+    },
+    {
+      "id": "core-armature",
+      "from": "magnet-core",
+      "to": "armature",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Magnetic pull"
+    },
+    {
+      "id": "armature-moving",
+      "from": "armature",
+      "to": "moving-contacts",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Carries along"
+    },
+    {
+      "id": "armature-aux",
+      "from": "armature",
+      "to": "aux-contacts",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Operates at the same time"
+    },
+    {
+      "id": "base-core",
+      "from": "base",
+      "to": "magnet-core",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Rigid support"
+    },
+    {
+      "id": "base-cover",
+      "from": "base",
+      "to": "cover",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Encloses the front"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "id-coil",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "What is the highlighted part?",
+      "target": "coil",
+      "choices": [
+        "coil",
+        "heaters",
+        "armature",
+        "magnet-core"
+      ]
+    },
+    {
+      "id": "id-reset",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "Name the highlighted part.",
+      "target": "reset-button",
+      "choices": [
+        "reset-button",
+        "coil-terminals",
+        "aux-contacts"
+      ]
+    },
+    {
+      "id": "id-line",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "Which part is highlighted here?",
+      "target": "line-terminals",
+      "choices": [
+        "line-terminals",
+        "load-terminals",
+        "coil-terminals"
+      ]
+    },
+    {
+      "id": "id-cover",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "What is this highlighted piece?",
+      "target": "cover",
+      "choices": [
+        "cover",
+        "base",
+        "overload-contacts"
+      ]
+    },
+    {
+      "id": "does-load",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Where do the motor wires connect?",
+      "answer": "load-terminals",
+      "distractors": [
+        "line-terminals",
+        "coil-terminals",
+        "aux-contacts"
+      ],
+      "explanation": "T1, T2 and T3 feed the motor."
+    },
+    {
+      "id": "does-sense",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part senses a sustained motor overcurrent?",
+      "answer": "heaters",
+      "distractors": [
+        "coil",
+        "aux-contacts",
+        "moving-contacts"
+      ],
+      "explanation": "Motor current flows through them and heats them."
+    },
+    {
+      "id": "does-open",
+      "kind": "which-part-does",
+      "difficulty": 3,
+      "prompt": "What interrupts the coil circuit after an overload?",
+      "answer": "overload-contacts",
+      "distractors": [
+        "aux-contacts",
+        "reset-button",
+        "moving-contacts"
+      ],
+      "explanation": "The overload contacts open and the coil drops out."
+    },
+    {
+      "id": "does-hold",
+      "kind": "which-part-does",
+      "difficulty": 3,
+      "prompt": "What keeps the coil powered after the start button is released?",
+      "answer": "aux-contacts",
+      "distractors": [
+        "overload-contacts",
+        "reset-button",
+        "moving-contacts"
+      ],
+      "explanation": "A holding contact bypasses the start button."
+    },
+    {
+      "id": "does-switch",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "What completes all three power phases at once?",
+      "answer": "moving-contacts",
+      "distractors": [
+        "aux-contacts",
+        "line-terminals",
+        "heaters"
+      ],
+      "explanation": "One carrier moves all three contacts."
+    },
+    {
+      "id": "does-move",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which moving iron piece is attracted when the coil is powered?",
+      "answer": "armature",
+      "distractors": [
+        "magnet-core",
+        "reset-button",
+        "base"
+      ],
+      "explanation": "The armature moves; the core stays fixed."
+    },
+    {
+      "id": "does-field",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which fixed iron part concentrates the magnetic field?",
+      "answer": "magnet-core",
+      "distractors": [
+        "armature",
+        "base",
+        "heaters"
+      ],
+      "explanation": "The stationary core sits inside the coil."
+    },
+    {
+      "id": "does-support",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "What holds all the parts and mounts the controller?",
+      "answer": "base",
+      "distractors": [
+        "cover",
+        "overload-contacts"
+      ],
+      "explanation": "The frame carries everything and hangs on a screw."
+    },
+    {
+      "id": "id-coil-terms",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "What are the highlighted screws?",
+      "target": "coil-terminals",
+      "choices": [
+        "coil-terminals",
+        "line-terminals",
+        "load-terminals",
+        "aux-contacts"
+      ]
+    }
+  ]
+}

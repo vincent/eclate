@@ -1,0 +1,515 @@
+{
+  "$schema": "../../schema/machine.schema.json",
+  "schemaVersion": 1,
+  "id": "circuit-breaker",
+  "name": "Molded case circuit breaker",
+  "lang": "en",
+  "model": "model.glb",
+  "parts": [
+    {
+      "id": "case-base",
+      "name": "Molded case (frame)",
+      "mesh": "CaseBase",
+      "group": "case",
+      "summary": "The insulating frame that holds every internal part in place.",
+      "howItWorks": "Molded from insulating material, it supports the live parts and keeps them away from the user. Internal barriers separate the three poles so that current or an arc cannot jump from one to another.",
+      "explode": [
+        0,
+        -0.03,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "order": 5
+      }
+    },
+    {
+      "id": "case-cover",
+      "name": "Case cover",
+      "mesh": "CaseCover",
+      "group": "case",
+      "summary": "The insulating lid that closes the frame over the internals.",
+      "howItWorks": "It encloses the contacts and the mechanism, so arcs and live metal stay inside the case. The handle sticks out through a slot, and barrier fins at both ends separate neighbouring terminals.",
+      "explode": [
+        0,
+        0.559,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 0
+      }
+    },
+    {
+      "id": "handle",
+      "name": "Operating handle",
+      "mesh": "Handle",
+      "group": "mechanism",
+      "summary": "The lever you move to switch the breaker on or off.",
+      "howItWorks": "Pushing it drives the operating mechanism, which closes or opens the contacts. After an automatic trip it usually rests midway, and must be pushed fully to off to reset before switching on again.",
+      "explode": [
+        0,
+        0.444,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 1,
+        "parent": "mechanism"
+      }
+    },
+    {
+      "id": "mechanism",
+      "name": "Operating mechanism",
+      "mesh": "Mechanism",
+      "group": "mechanism",
+      "summary": "Spring-loaded linkage that snaps the contacts open or closed.",
+      "howItWorks": "Its toggle links and springs store energy and pass a tipping point, so the contacts move quickly however slowly the handle is pushed. When the trip bar releases the latch, the springs open the contacts.",
+      "explode": [
+        0,
+        0.033,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 4
+      }
+    },
+    {
+      "id": "moving-contacts",
+      "name": "Movable contacts",
+      "mesh": "MovingContacts",
+      "group": "current-path",
+      "summary": "Pivoting arms that touch or leave the fixed contacts.",
+      "howItWorks": "One arm per pole, all tied to an insulating crossbar so the three poles open together. Closed, each tip presses on a fixed contact and carries the current; opening creates a gap that interrupts the circuit.",
+      "explode": [
+        0,
+        0.369,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 3
+      }
+    },
+    {
+      "id": "stationary-contacts",
+      "name": "Stationary contacts",
+      "mesh": "StationaryContacts",
+      "group": "current-path",
+      "summary": "Fixed contact pads wired to the incoming terminals.",
+      "howItWorks": "Each copper strap brings current from a line terminal to a contact pad fixed in the frame. The pad is the surface the movable contact presses against, and one end of the arc when they separate.",
+      "explode": [
+        0,
+        0.067,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 4
+      }
+    },
+    {
+      "id": "arc-extinguishers",
+      "name": "Arc extinguishers",
+      "mesh": "ArcExtinguishers",
+      "group": "interruption",
+      "summary": "Stacks of metal plates that break up and cool the arc.",
+      "howItWorks": "When contacts part under load, an arc forms between them. It is drawn into the slotted plates, which split it into several short arcs and cool it until it goes out, limiting damage to the contacts.",
+      "explode": [
+        0,
+        0.422,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 2
+      }
+    },
+    {
+      "id": "braids",
+      "name": "Flexible conductors",
+      "mesh": "Braids",
+      "group": "current-path",
+      "summary": "Braided copper links between the moving arms and trip units.",
+      "howItWorks": "The contact arms pivot, so a rigid bar cannot connect them. These woven copper braids bend freely while carrying the full current from each arm onward to its trip unit.",
+      "explode": [
+        0,
+        0.218,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 3
+      }
+    },
+    {
+      "id": "trip-units",
+      "name": "Trip units (thermal-magnetic)",
+      "mesh": "TripUnits",
+      "group": "protection",
+      "summary": "Sensors that detect overload and short-circuit current in each pole.",
+      "howItWorks": "A sustained overload heats a bimetal strip, which slowly bends and pushes the trip bar. A short circuit creates a strong magnetic field that pulls an armature almost instantly, tripping the bar without waiting for heat.",
+      "explode": [
+        0,
+        0.132,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 4
+      }
+    },
+    {
+      "id": "trip-bar",
+      "name": "Trip bar",
+      "mesh": "TripBar",
+      "group": "protection",
+      "summary": "A shared bar that releases the mechanism when any pole faults.",
+      "howItWorks": "It spans all three poles. A push from any one trip unit rotates it and unlatches the operating mechanism, so every pole opens together, even if only one of them sees the fault.",
+      "explode": [
+        0,
+        0.395,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 2
+      }
+    },
+    {
+      "id": "line-terminals",
+      "name": "Line terminal connectors",
+      "mesh": "LineTerminals",
+      "group": "terminals",
+      "summary": "Screw clamps where the incoming supply wires are connected.",
+      "howItWorks": "A supply conductor is inserted into each clamp and tightened by its screw. The firm joint gives a low-resistance path into the stationary contacts; a loose one would heat up.",
+      "explode": [
+        -0.063,
+        0,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "order": 2
+      }
+    },
+    {
+      "id": "load-terminals",
+      "name": "Load terminal connectors",
+      "mesh": "LoadTerminals",
+      "group": "terminals",
+      "summary": "Screw clamps where wires to the protected equipment connect.",
+      "howItWorks": "Current that has passed the contacts and trip units leaves here towards the load. Each screw clamps a conductor tightly, one per pole, so it can be disconnected for maintenance.",
+      "explode": [
+        0.063,
+        0,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "order": 2
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "cover-base",
+      "from": "case-cover",
+      "to": "case-base",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Closes the enclosure"
+    },
+    {
+      "id": "mechanism-base",
+      "from": "mechanism",
+      "to": "case-base",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Mounted in the frame"
+    },
+    {
+      "id": "handle-mechanism",
+      "from": "handle",
+      "to": "mechanism",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Passes hand force"
+    },
+    {
+      "id": "mechanism-moving",
+      "from": "mechanism",
+      "to": "moving-contacts",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Snaps open and closed"
+    },
+    {
+      "id": "bar-mechanism",
+      "from": "trip-bar",
+      "to": "mechanism",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Unlatches"
+    },
+    {
+      "id": "units-bar",
+      "from": "trip-units",
+      "to": "trip-bar",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Pushes on a fault"
+    },
+    {
+      "id": "line-stationary",
+      "from": "line-terminals",
+      "to": "stationary-contacts",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Incoming current"
+    },
+    {
+      "id": "stationary-moving",
+      "from": "stationary-contacts",
+      "to": "moving-contacts",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Current when closed"
+    },
+    {
+      "id": "moving-braids",
+      "from": "moving-contacts",
+      "to": "braids",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Current from pivot"
+    },
+    {
+      "id": "braids-units",
+      "from": "braids",
+      "to": "trip-units",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Current to be sensed"
+    },
+    {
+      "id": "units-load",
+      "from": "trip-units",
+      "to": "load-terminals",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Outgoing current"
+    },
+    {
+      "id": "arc-stationary",
+      "from": "stationary-contacts",
+      "to": "arc-extinguishers",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Arc when contacts part"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "id-case-base",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "What is the highlighted part?",
+      "target": "case-base",
+      "choices": [
+        "case-base",
+        "case-cover",
+        "arc-extinguishers"
+      ]
+    },
+    {
+      "id": "id-cover",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "Name the highlighted part of the enclosure.",
+      "target": "case-cover",
+      "choices": [
+        "case-cover",
+        "case-base",
+        "trip-bar"
+      ]
+    },
+    {
+      "id": "does-handle",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part do you move by hand to switch the breaker?",
+      "answer": "handle",
+      "distractors": [
+        "trip-bar",
+        "mechanism",
+        "moving-contacts"
+      ],
+      "explanation": "The handle drives the operating mechanism."
+    },
+    {
+      "id": "does-snap",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part makes the contacts move fast, however slowly you push?",
+      "answer": "mechanism",
+      "distractors": [
+        "handle",
+        "trip-bar",
+        "braids"
+      ],
+      "explanation": "Its springs pass a tipping point and snap."
+    },
+    {
+      "id": "id-moving",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Which of these is highlighted among the current-carrying parts?",
+      "target": "moving-contacts",
+      "choices": [
+        "moving-contacts",
+        "stationary-contacts",
+        "braids"
+      ]
+    },
+    {
+      "id": "id-stationary",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "Identify the highlighted conductor.",
+      "target": "stationary-contacts",
+      "choices": [
+        "stationary-contacts",
+        "moving-contacts",
+        "braids"
+      ]
+    },
+    {
+      "id": "does-arc",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part splits and cools the arc?",
+      "answer": "arc-extinguishers",
+      "distractors": [
+        "trip-units",
+        "case-cover",
+        "braids"
+      ],
+      "explanation": "The plates divide the arc into short arcs and cool it."
+    },
+    {
+      "id": "does-flex",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part carries current while bending with the moving arms?",
+      "answer": "braids",
+      "distractors": [
+        "stationary-contacts",
+        "trip-bar",
+        "load-terminals"
+      ],
+      "explanation": "Woven copper bends freely."
+    },
+    {
+      "id": "does-sense",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part detects an overload?",
+      "answer": "trip-units",
+      "distractors": [
+        "arc-extinguishers",
+        "trip-bar",
+        "line-terminals"
+      ],
+      "explanation": "The bimetal strip in each trip unit bends as it heats."
+    },
+    {
+      "id": "does-common-trip",
+      "kind": "which-part-does",
+      "difficulty": 3,
+      "prompt": "Which part makes all three poles trip when only one is faulty?",
+      "answer": "trip-bar",
+      "distractors": [
+        "trip-units",
+        "braids",
+        "case-base"
+      ],
+      "explanation": "The shared bar unlatches the single mechanism."
+    },
+    {
+      "id": "does-supply",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Where are the incoming supply wires connected?",
+      "answer": "line-terminals",
+      "distractors": [
+        "load-terminals",
+        "stationary-contacts",
+        "braids"
+      ],
+      "explanation": "The line side feeds the breaker."
+    },
+    {
+      "id": "does-load",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Where do the wires to the protected equipment connect?",
+      "answer": "load-terminals",
+      "distractors": [
+        "line-terminals",
+        "trip-units",
+        "moving-contacts"
+      ],
+      "explanation": "The load side leaves the breaker."
+    }
+  ]
+}

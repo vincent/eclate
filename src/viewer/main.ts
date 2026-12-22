@@ -12,7 +12,9 @@ import { toQuizMachine } from '../quiz/model';
 import { mountQuiz, type QuizUI } from '../quiz/ui/panel';
 
 const $ = (id: string) => document.getElementById(id)!;
-const DEFAULT_ID = 'drain-pump';
+// the view of a URL that names no machine
+const DEFAULT_ID = 'tm-9-6115-664-31';
+const DEFAULT_EXPLODE = 0.5;
 const INTRO_MS = 2000;
 
 // The title holds the page alone first. The first machine loads behind it and flies in as the bars appear.
@@ -97,7 +99,7 @@ async function show(id: string, push: boolean): Promise<void> {
   await intro;
   if (mine !== token) return; // a newer request superseded this one
   clearError();
-  const explode = current?.viewer.explodeTarget ?? 0;
+  const explode = current?.viewer.explodeTarget ?? (new URLSearchParams(location.search).has('machine') ? 0 : DEFAULT_EXPLODE);
   if (current) unmount(current);
   const params = new URLSearchParams(location.search);
   if (push) { params.set('machine', id); history.pushState(null, '', `${location.pathname}?${params}${location.hash}`); }

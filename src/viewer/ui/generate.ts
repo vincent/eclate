@@ -28,7 +28,7 @@ const CSS = `
 #gen-dlg .hd{display:flex;border-bottom:1px solid var(--ink)}
 #gen-dlg h3{flex:1;min-width:0;margin:0;padding:12px 16px;font-size:22px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
 #gen-dlg h3.name{text-transform:uppercase}
-#gen-dlg .time{display:flex;align-items:center;padding:0 16px;border-left:1px solid var(--rule);font-variant-numeric:tabular-nums;white-space:nowrap}
+#gen-dlg .time{box-sizing:content-box;min-width:7ch;display:flex;align-items:center;justify-content:flex-end;padding:0 16px;border-left:1px solid var(--rule);font-variant-numeric:tabular-nums;white-space:nowrap}
 #gen-dlg .status,#gen-dlg .warn,#gen-dlg .note,#gen-dlg .sum{padding:8px 16px;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
 #gen-dlg .status{flex:none;max-height:30vh;overflow:auto;white-space:pre-wrap}
 #gen-dlg .warn{color:var(--bad)}#gen-dlg .warn::before{content:'\\2717  '}

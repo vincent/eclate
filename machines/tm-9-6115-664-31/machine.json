@@ -1,0 +1,600 @@
+{
+  "$schema": "../../schema/machine.schema.json",
+  "schemaVersion": 1,
+  "id": "tm-9-6115-664-31",
+  "name": "5 kW 28 VDC diesel auxiliary power unit",
+  "lang": "en",
+  "model": "model.glb",
+  "parts": [
+    {
+      "id": "enclosure",
+      "name": "Enclosure",
+      "mesh": "Enclosure",
+      "group": "structure",
+      "summary": "The box that holds and protects the whole power unit.",
+      "howItWorks": "Its frame carries the engine and modules. A nose piece, tie-down rings, access doors and a cooling air inlet duct are built around it, so the unit can be secured, cooled and serviced.",
+      "explode": [
+        0,
+        -0.17,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "order": 5
+      }
+    },
+    {
+      "id": "lid",
+      "name": "Lid",
+      "mesh": "Lid",
+      "group": "structure",
+      "summary": "The latched top cover over the engine compartment.",
+      "howItWorks": "Lid latches hold it closed on top of the enclosure. Releasing them and lifting the lid gives maintenance access to the machinery inside, while keeping it covered during operation.",
+      "explode": [
+        0,
+        0.944,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 1,
+        "parent": "enclosure"
+      }
+    },
+    {
+      "id": "lifting-device",
+      "name": "Lifting device and cross member",
+      "mesh": "LiftingDevice",
+      "group": "structure",
+      "summary": "A central eye on a cross member used to hoist the unit.",
+      "howItWorks": "A hoist hooks into the eye on top of the unit. The cross member spreads the load across the enclosure, so the whole unit can be raised and moved from one point.",
+      "explode": [
+        0,
+        1.114,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 0,
+        "parent": "lid"
+      }
+    },
+    {
+      "id": "engine",
+      "name": "Diesel engine",
+      "mesh": "Engine",
+      "group": "power",
+      "summary": "Burns diesel fuel to produce the turning force for the unit.",
+      "howItWorks": "Air is compressed in the cylinders until it is hot enough to ignite injected diesel fuel. The expanding gas pushes the pistons, turning a crankshaft that drives the alternator.",
+      "explode": [
+        0,
+        0.54,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 3
+      }
+    },
+    {
+      "id": "alternator",
+      "name": "Alternator",
+      "mesh": "Alternator",
+      "group": "electrical",
+      "summary": "Turns the engine's rotation into electrical power.",
+      "howItWorks": "The engine spins a magnetic field inside stationary windings, inducing alternating current. This is rectified to direct current, and the unit is rated to deliver 5 kW at 28 volts DC.",
+      "explode": [
+        0,
+        0.711,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 2,
+        "parent": "engine"
+      }
+    },
+    {
+      "id": "oil-cooler",
+      "name": "Oil cooler",
+      "mesh": "OilCooler",
+      "group": "cooling",
+      "summary": "A finned heat exchanger that keeps the engine oil from overheating.",
+      "howItWorks": "Hot oil from the engine flows through its passages while cooling air passes across the fins. Heat moves from the oil into the air, which leaves through the warm air outlet.",
+      "explode": [
+        0,
+        -0.17,
+        0.17
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "order": 2,
+        "parent": "enclosure"
+      }
+    },
+    {
+      "id": "exhaust-system",
+      "name": "Engine exhaust system",
+      "mesh": "ExhaustSystem",
+      "group": "exhaust",
+      "summary": "Carries burnt gases from the engine out of the enclosure.",
+      "howItWorks": "An internal exhaust assembly receives hot gas from the engine and directs it out at one end of the unit. An exhaust cover encloses that assembly from the outside.",
+      "explode": [
+        0.17,
+        -0.17,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "order": 2,
+        "parent": "enclosure"
+      }
+    },
+    {
+      "id": "local-control-panel",
+      "name": "Local control panel",
+      "mesh": "LocalControlPanel",
+      "group": "control",
+      "summary": "The switches and indicators mounted on the unit itself.",
+      "howItWorks": "An operator standing at the unit uses its controls to run the engine and reads its indicators to check condition. A cable links it to the panel used from a distance.",
+      "explode": [
+        0.17,
+        -0.17,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "order": 2,
+        "parent": "enclosure"
+      }
+    },
+    {
+      "id": "remote-control-panel",
+      "name": "Remote control panel",
+      "mesh": "RemoteControlPanel",
+      "group": "control",
+      "summary": "A separate panel for operating the unit from a short distance.",
+      "howItWorks": "It connects to the local control panel through an 8 foot interconnect cable. Its own switches and indicators let an operator control and watch the unit without standing beside it.",
+      "explode": [
+        -0.17,
+        0,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "order": 0
+      }
+    },
+    {
+      "id": "nato-receptacle",
+      "name": "NATO receptacle",
+      "mesh": "NatoReceptacle",
+      "group": "electrical",
+      "summary": "The heavy two-pin socket where external equipment takes power.",
+      "howItWorks": "A standard military slave cable plugs into its two large contacts, positive and negative. The shared shape lets different vehicles and equipment connect to the 28 volt DC supply quickly.",
+      "explode": [
+        0.471,
+        -0.17,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "order": 1,
+        "parent": "enclosure"
+      }
+    },
+    {
+      "id": "fuel-module-cover",
+      "name": "Fuel module cover",
+      "mesh": "FuelModuleCover",
+      "group": "fuel",
+      "summary": "A removable cover with a vent hole over the fuel components.",
+      "howItWorks": "Three slide latches keep it secured during operation and release it for maintenance. A hole in the cover moderates air temperature, keeping the module cooler than the rest of the enclosure.",
+      "explode": [
+        0,
+        0,
+        -0.609
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "order": 0
+      }
+    },
+    {
+      "id": "fuel-filter",
+      "name": "Fuel filter water separator",
+      "mesh": "FuelFilter",
+      "group": "fuel",
+      "summary": "Cleans dirt and water out of the diesel fuel.",
+      "howItWorks": "Fuel passes through a filter element that traps particles. Water droplets, being heavier than diesel, collect in the bowl at the bottom, where they can be drained before reaching the engine.",
+      "explode": [
+        0,
+        -0.17,
+        -0.285
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "order": 1,
+        "parent": "enclosure"
+      }
+    },
+    {
+      "id": "fuel-pump",
+      "name": "Electric fuel pump",
+      "mesh": "FuelPump",
+      "group": "fuel",
+      "summary": "An electrically driven pump that moves fuel towards the engine.",
+      "howItWorks": "Electric power drives a small pumping element that draws fuel in on one side and pushes it out on the other, so supply does not depend on the engine already turning.",
+      "explode": [
+        0,
+        0.52,
+        0
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "order": 2
+      }
+    },
+    {
+      "id": "fuel-float-valve",
+      "name": "Fuel float valve assembly",
+      "mesh": "FuelFloatValve",
+      "group": "fuel",
+      "summary": "A valve worked by a float that controls fuel level.",
+      "howItWorks": "A float rides on the fuel inside its chamber. As the level rises the float closes the inlet, and as fuel is used it drops and lets more in.",
+      "explode": [
+        0,
+        -0.17,
+        -0.276
+      ],
+      "assembly": {
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "order": 1,
+        "parent": "enclosure"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "filter-pump",
+      "from": "fuel-filter",
+      "to": "fuel-pump",
+      "type": "fluid",
+      "direction": "forward",
+      "label": "Clean fuel is drawn onward"
+    },
+    {
+      "id": "pump-valve",
+      "from": "fuel-pump",
+      "to": "fuel-float-valve",
+      "type": "fluid",
+      "direction": "forward",
+      "label": "Fuel delivered under pressure"
+    },
+    {
+      "id": "valve-engine",
+      "from": "fuel-float-valve",
+      "to": "engine",
+      "type": "fluid",
+      "direction": "forward",
+      "label": "Fuel supply"
+    },
+    {
+      "id": "engine-alternator",
+      "from": "engine",
+      "to": "alternator",
+      "type": "mechanical",
+      "direction": "forward",
+      "label": "Drives rotation"
+    },
+    {
+      "id": "engine-cooler",
+      "from": "engine",
+      "to": "oil-cooler",
+      "type": "fluid",
+      "direction": "both",
+      "label": "Oil circulates"
+    },
+    {
+      "id": "engine-exhaust",
+      "from": "engine",
+      "to": "exhaust-system",
+      "type": "gas",
+      "direction": "forward",
+      "label": "Hot burnt gas"
+    },
+    {
+      "id": "alternator-nato",
+      "from": "alternator",
+      "to": "nato-receptacle",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "28 V DC output"
+    },
+    {
+      "id": "alternator-local",
+      "from": "alternator",
+      "to": "local-control-panel",
+      "type": "electrical",
+      "direction": "forward",
+      "label": "Power for monitoring"
+    },
+    {
+      "id": "local-remote",
+      "from": "local-control-panel",
+      "to": "remote-control-panel",
+      "type": "signal",
+      "direction": "both",
+      "label": "8 ft interconnect cable"
+    },
+    {
+      "id": "engine-enclosure",
+      "from": "engine",
+      "to": "enclosure",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Mounted inside"
+    },
+    {
+      "id": "lid-enclosure",
+      "from": "lid",
+      "to": "enclosure",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Latched on top"
+    },
+    {
+      "id": "lifting-enclosure",
+      "from": "lifting-device",
+      "to": "enclosure",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Carries the weight"
+    },
+    {
+      "id": "cover-enclosure",
+      "from": "fuel-module-cover",
+      "to": "enclosure",
+      "type": "mechanical",
+      "direction": "both",
+      "label": "Latched to the side"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "id-engine",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "What is the highlighted part?",
+      "target": "engine",
+      "choices": [
+        "engine",
+        "alternator",
+        "oil-cooler",
+        "exhaust-system"
+      ]
+    },
+    {
+      "id": "id-lid",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "Name the highlighted cover on top of the unit.",
+      "target": "lid",
+      "choices": [
+        "lid",
+        "fuel-module-cover",
+        "enclosure"
+      ]
+    },
+    {
+      "id": "id-enclosure",
+      "kind": "identify-part",
+      "difficulty": 1,
+      "prompt": "Which structure is highlighted?",
+      "target": "enclosure",
+      "choices": [
+        "enclosure",
+        "lid",
+        "lifting-device"
+      ]
+    },
+    {
+      "id": "id-nato",
+      "kind": "identify-part",
+      "difficulty": 2,
+      "prompt": "What is this highlighted connector?",
+      "target": "nato-receptacle",
+      "choices": [
+        "nato-receptacle",
+        "local-control-panel",
+        "fuel-float-valve"
+      ]
+    },
+    {
+      "id": "does-lift",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part does a hoist hook into?",
+      "answer": "lifting-device",
+      "distractors": [
+        "lid",
+        "enclosure",
+        "nato-receptacle"
+      ],
+      "explanation": "The eye on the cross member is the single lifting point."
+    },
+    {
+      "id": "does-electricity",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part turns rotation into electricity?",
+      "answer": "alternator",
+      "distractors": [
+        "engine",
+        "fuel-pump",
+        "nato-receptacle"
+      ],
+      "explanation": "It is driven by the engine and supplies the 28 V DC output."
+    },
+    {
+      "id": "does-water",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part removes water from the fuel?",
+      "answer": "fuel-filter",
+      "distractors": [
+        "fuel-pump",
+        "fuel-float-valve",
+        "oil-cooler"
+      ],
+      "explanation": "The filter water separator traps water and dirt before the fuel moves on."
+    },
+    {
+      "id": "does-pump",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part moves fuel using electrical power?",
+      "answer": "fuel-pump",
+      "distractors": [
+        "fuel-filter",
+        "fuel-float-valve",
+        "alternator"
+      ],
+      "explanation": "The electric fuel pump works even before the engine turns."
+    },
+    {
+      "id": "does-level",
+      "kind": "which-part-does",
+      "difficulty": 3,
+      "prompt": "Which part shuts off incoming fuel when the level is high enough?",
+      "answer": "fuel-float-valve",
+      "distractors": [
+        "fuel-pump",
+        "fuel-filter",
+        "fuel-module-cover"
+      ],
+      "explanation": "Its float rises with the fuel and closes the inlet."
+    },
+    {
+      "id": "does-temp",
+      "kind": "which-part-does",
+      "difficulty": 3,
+      "prompt": "Which part has a hole to keep the fuel area cooler?",
+      "answer": "fuel-module-cover",
+      "distractors": [
+        "lid",
+        "oil-cooler",
+        "enclosure"
+      ],
+      "explanation": "The hole moderates air temperature inside the fuel module."
+    },
+    {
+      "id": "does-oil",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which part removes heat from the engine oil?",
+      "answer": "oil-cooler",
+      "distractors": [
+        "exhaust-system",
+        "fuel-filter",
+        "fuel-module-cover"
+      ],
+      "explanation": "Air across its fins carries the oil's heat away."
+    },
+    {
+      "id": "does-gas",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part carries burnt gases out of the unit?",
+      "answer": "exhaust-system",
+      "distractors": [
+        "oil-cooler",
+        "fuel-module-cover",
+        "alternator"
+      ],
+      "explanation": "The exhaust assembly and its cover guide the gas outside."
+    },
+    {
+      "id": "does-remote",
+      "kind": "which-part-does",
+      "difficulty": 1,
+      "prompt": "Which part lets an operator run the unit from a distance?",
+      "answer": "remote-control-panel",
+      "distractors": [
+        "local-control-panel",
+        "nato-receptacle",
+        "lifting-device"
+      ],
+      "explanation": "It sits at the far end of an 8 foot cable."
+    },
+    {
+      "id": "does-local",
+      "kind": "which-part-does",
+      "difficulty": 2,
+      "prompt": "Which controls are mounted directly on the unit?",
+      "answer": "local-control-panel",
+      "distractors": [
+        "remote-control-panel",
+        "nato-receptacle",
+        "fuel-float-valve"
+      ],
+      "explanation": "The local panel is part of the unit; the remote one is separate."
+    }
+  ]
+}
