@@ -28,5 +28,6 @@ Flat. No shadows, no radius. Regions are separated by 1px rules.
 - Toolbar cells: full-height, divided by rules, hover lightens the cell, focus is a 2px inset outline.
 - Explode slider: ruler with ticks at 0, 50, 100.
 - Callout: dot on the part, leader line, uppercase name. Clickable.
+- Parts list: ruled rows, narrow number column divided by a rule, small soft headings. Current row: number cell inverted. Used by the generate dialog.
 - Info panel: hatched swatch and name, prose, connection list with dashed-line swatch.
 - Title block: machine name, view state, three cells (part number, links, explode %).

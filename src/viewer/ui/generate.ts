@@ -3,13 +3,15 @@
  * and the API it calls (/__generate, scripts/generate/vite-plugin.ts) exists only under `npm run dev`.
  * Wire types mirror GenEvent in scripts/generate/runner.ts.
  */
+import type { Machine } from '../../machine/types';
+
 type Issue = { severity: 'error' | 'warning'; code: string; message: string };
 type GenEvent =
   | { type: 'start'; jobId: string; id: string }
   | { type: 'step'; label: string }
   | { type: 'text'; text: string }
   | { type: 'log'; text: string }
-  | { type: 'result'; text: string; costUsd?: number; isError: boolean }
+  | { type: 'result'; text: string; costUsd?: number; isError: boolean; stats?: { durationMs?: number } }
   | { type: 'done'; status: 'ok' | 'invalid' | 'failed' | 'cancelled' | 'timeout'; issues: Issue[]; files: string[]; exitCode: number | null; message: string };
 
 const API = '/__generate';
@@ -18,21 +20,58 @@ const EXTS = '.pdf,.png,.jpg,.jpeg,.webp,.md,.txt';
 const isSource = (f: File) => EXTS.split(',').some((x) => f.name.toLowerCase().endsWith(x));
 export const slugify = (s: string) => s.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 
+// Laid out as a parts list: a fixed head and foot, ruled rows between them.
 const CSS = `
 #gen-dlg{width:min(640px,92vw);max-height:88vh;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:0;overflow:hidden}
 #gen-dlg::backdrop{background:oklch(0.18 0.06 260 / 0.75)}
-#gen-dlg form,#gen-dlg .run{display:flex;flex-direction:column;gap:12px;padding:20px;max-height:88vh;box-sizing:border-box;overflow:auto}
-#gen-dlg h3{margin:0;font-size:22px;font-weight:600}#gen-dlg label{display:flex;flex-direction:column;gap:4px;font-size:14px}
-#gen-dlg input{padding:8px;border:1px solid var(--rule);background:var(--paper-deep);color:inherit;font:inherit}
-#gen-dlg .row{display:flex;gap:8px;justify-content:flex-end;align-items:center}
-#gen-dlg .warn{border:1px solid var(--bad);color:var(--bad);padding:8px;font-size:14px}
-#gen-dlg .hint{font-size:13px;color:var(--ink-soft)}
-#gen-dlg ol{margin:0;padding-left:20px;font-size:14px;max-height:220px;overflow:auto}#gen-dlg li.cur{color:var(--mark)}#gen-dlg li.cur::marker{content:'\\25B6  '}
-#gen-dlg pre{margin:0;white-space:pre-wrap;font-size:12px;background:var(--paper-deep);padding:8px;max-height:240px;overflow:auto}
+#gen-dlg .sheet{display:flex;flex-direction:column;max-height:calc(88vh - 2px)}
+#gen-dlg .hd{display:flex;border-bottom:1px solid var(--ink)}
+#gen-dlg h3{flex:1;min-width:0;margin:0;padding:12px 16px;font-size:22px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+#gen-dlg h3.name{text-transform:uppercase}
+#gen-dlg .time{display:flex;align-items:center;padding:0 16px;border-left:1px solid var(--rule);font-variant-numeric:tabular-nums;white-space:nowrap}
+#gen-dlg .status,#gen-dlg .warn,#gen-dlg .note,#gen-dlg .sum{padding:8px 16px;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+#gen-dlg .status{flex:none;max-height:30vh;overflow:auto;white-space:pre-wrap}
+#gen-dlg .warn{color:var(--bad)}#gen-dlg .warn::before{content:'\\2717  '}
 #gen-dlg .st-ok{color:var(--ok)}#gen-dlg .st-bad{color:var(--bad)}
-#gen-dlg a.btn,#gen-dlg button{padding:8px 14px;min-height:36px;border:1px solid var(--rule);background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
-#gen-dlg a.btn:hover,#gen-dlg button:hover{background:var(--hover)}
-#gen-dlg button.primary,#gen-dlg a.primary{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:600}
+#gen-dlg .body{flex:1;min-height:0;overflow:auto}
+#gen-dlg .note,#gen-dlg small{font-size:13px;color:var(--ink-soft)}
+#gen-dlg .field{display:grid;grid-template-columns:112px minmax(0,1fr);border-bottom:1px solid var(--rule)}
+#gen-dlg .field>label{padding:14px 16px;border-right:1px solid var(--rule)}
+#gen-dlg .field>div{display:flex;flex-direction:column;gap:4px;padding:8px 12px}
+#gen-dlg .body>:last-child{border-bottom:0}
+#gen-dlg input{width:100%;box-sizing:border-box;min-height:36px;padding:6px 8px;border:1px solid var(--rule);background:var(--paper-deep);color:inherit;font:inherit}
+#gen-dlg input::file-selector-button{margin-right:10px;padding:2px 10px;border:1px solid var(--rule);background:var(--paper);color:inherit;font:inherit;cursor:pointer}
+#gen-dlg input::file-selector-button:hover{background:var(--hover)}
+#gen-dlg ol{list-style:none;margin:0;padding:0;counter-reset:step}
+#gen-dlg li{counter-increment:step;display:grid;grid-template-columns:44px minmax(0,1fr);border-bottom:1px solid var(--rule)}
+#gen-dlg li:last-child{border-bottom:0}
+#gen-dlg li::before{content:counter(step);padding:6px 0;border-right:1px solid var(--rule);text-align:center;font-variant-numeric:tabular-nums}
+#gen-dlg li.cur::before{background:var(--ink);color:var(--paper);font-weight:600}
+#gen-dlg li span{padding:6px 14px;overflow-wrap:anywhere}
+#gen-dlg table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0}
+#gen-dlg th,#gen-dlg td{padding:6px 14px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+#gen-dlg th{position:sticky;top:0;background:var(--paper);font-size:12px;font-weight:500;color:var(--ink-soft)}
+#gen-dlg th.n{width:44px}#gen-dlg th.sev{width:96px}#gen-dlg th.grp{width:38%}
+#gen-dlg .n{padding-left:0;padding-right:0;border-right:1px solid var(--rule);text-align:center;font-variant-numeric:tabular-nums}
+#gen-dlg details{border-bottom:1px solid var(--rule)}
+#gen-dlg summary{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;min-height:44px;list-style:none;cursor:pointer}
+#gen-dlg summary::-webkit-details-marker{display:none}
+#gen-dlg summary::before{content:'+';align-self:stretch;display:flex;align-items:center;justify-content:center;border-right:1px solid var(--rule);margin-right:14px;font-size:16px}
+#gen-dlg details[open]>summary{border-bottom:1px solid var(--rule)}
+#gen-dlg details[open]>summary::before{content:'\\2212'}
+#gen-dlg summary:hover{background:var(--hover)}
+#gen-dlg pre{margin:0;padding:10px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--paper-deep)}
+#gen-dlg .foot{display:flex;justify-content:flex-end;border-top:1px solid var(--ink)}
+#gen-dlg .foot>*{display:flex;align-items:center;justify-content:center;min-width:104px;min-height:48px;padding:0 18px;border:0;border-left:1px solid var(--rule);background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+#gen-dlg .foot>:hover:not(:disabled){background:var(--hover)}
+#gen-dlg .foot>:active:not(:disabled){background:oklch(0.96 0.012 250 / 0.2)}
+#gen-dlg .foot>:disabled{opacity:.45;cursor:default}
+#gen-dlg .foot>.primary{background:var(--ink);border-left-color:var(--ink);color:var(--paper);font-weight:600}
+#gen-dlg .foot>.primary:hover:not(:disabled),#gen-dlg .foot>.primary:active:not(:disabled){background:var(--ink-soft)}
+#gen-dlg .foot>.primary:focus-visible{outline-color:var(--paper);outline-offset:-5px}
+@media (max-width:700px){
+#gen-dlg .field{grid-template-columns:minmax(0,1fr)}#gen-dlg .field>label{padding:8px 12px 0;border-right:0}#gen-dlg .field>div{padding-top:4px}
+#gen-dlg input{min-height:44px}#gen-dlg .foot>*{flex:1;min-width:0}#gen-dlg .foot>:first-child{border-left:0}}
 #gen-drop{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;border:0;padding:var(--m);background:oklch(0.18 0.06 260 / 0.75);color:var(--ink);pointer-events:none}
 #gen-drop div{height:100%;box-sizing:border-box;border:2px dashed var(--mark);display:flex;align-items:center;justify-content:center;padding:16px}
 #gen-drop p{margin:0;padding:16px 24px;background:var(--paper);border:1px solid var(--ink);text-align:center}
@@ -45,6 +84,41 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
   const n = Object.assign(document.createElement(tag), props);
   n.append(...kids);
   return n;
+}
+
+/** A ruled table. `cols` are [heading, class]; all content goes in as text nodes. */
+function table(label: string, cols: [string, string?][], rows: string[][], rowProps: Partial<HTMLTableRowElement> = {}): HTMLTableElement {
+  const cells = (tag: 'th' | 'td', texts: string[]) => texts.map((text, i) => el(tag, { className: cols[i]?.[1] ?? '' }, text));
+  const node = el('table', {},
+    el('thead', {}, el('tr', {}, ...cells('th', cols.map(([heading]) => heading)))),
+    el('tbody', {}, ...rows.map((row) => el('tr', rowProps, ...cells('td', row)))),
+  );
+  node.setAttribute('aria-label', label);
+  return node;
+}
+
+const fold = (title: string, content: Node, open = false) => el('details', { open }, el('summary', {}, title), content);
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+/** Fills `into` with the parts of the machine just generated, and titles the sheet with its name. */
+async function listParts(id: string, into: HTMLElement, title: HTMLElement): Promise<boolean> {
+  try {
+    const res = await fetch(`${import.meta.env.BASE_URL}${encodeURIComponent(id)}/machine.json`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const m = (await res.json()) as Machine;
+    const rows = m.parts.map((p, i) => [String(i + 1), p.name, p.group ?? '–']);
+    const questions = m.challenges.filter((c) => c.kind !== 'symptom-suspects').length; // the quiz ignores those
+    into.replaceChildren(
+      table('Parts list', [['No.', 'n'], ['Part'], ['Group', 'grp']], rows, { lang: m.lang }),
+      el('div', { className: 'sum' }, [plural(m.parts.length, 'part'), plural(m.connections.length, 'link'), plural(questions, 'question')].join(' · ')),
+    );
+    Object.assign(title, { textContent: m.name, lang: m.lang, className: 'name' });
+    return true;
+  } catch (e) {
+    into.replaceChildren(el('div', { className: 'sum' }, `Parts list unavailable: ${(e as Error).message}`));
+    return false;
+  }
 }
 
 async function toBase64(f: File): Promise<string> {
@@ -96,6 +170,7 @@ export function mountGenerate(controls: HTMLElement): void {
 
   const dlg = document.createElement('dialog');
   dlg.id = 'gen-dlg';
+  dlg.setAttribute('aria-labelledby', 'gen-title');
   document.body.append(dlg);
 
   let jobId = '';
@@ -105,7 +180,7 @@ export function mountGenerate(controls: HTMLElement): void {
 
   function showForm(problem?: string, initial: File[] = []): void {
     dlg.replaceChildren();
-    const form = el('form');
+    const form = el('form', { className: 'sheet' });
     form.method = 'dialog';
     const id = el('input', { type: 'text', name: 'id', placeholder: 'e.g. coffee-grinder', pattern: '[a-z0-9]+(-[a-z0-9]+)*', required: true, maxLength: 40 });
     const variant = el('input', { type: 'text', name: 'variant', placeholder: 'optional, e.g. "model WT7200C", "le tout en français"' });
@@ -117,20 +192,32 @@ export function mountGenerate(controls: HTMLElement): void {
     files.onchange = () => suggest(files.files?.[0]?.name ?? '');
     url.onchange = () => { try { suggest(new URL(url.value).pathname.split('/').filter(Boolean).pop() ?? new URL(url.value).hostname); } catch { /* ignore */ } };
     const err = el('div', { className: 'warn' });
+    err.setAttribute('role', 'alert');
     err.hidden = !problem;
     err.textContent = problem ?? '';
     const start = el('button', { type: 'submit', className: 'primary' }, 'Generate');
     const close = el('button', { type: 'button' }, 'Close');
     close.onclick = () => dlg.close();
+    const field = (label: string, input: HTMLInputElement, hint?: string) => {
+      input.id = `gen-${label.toLowerCase().replaceAll(' ', '-')}`;
+      const value = el('div', {}, input);
+      if (hint) {
+        value.append(el('small', { id: `${input.id}-hint` }, hint));
+        input.setAttribute('aria-describedby', `${input.id}-hint`);
+      }
+      return el('div', { className: 'field' }, el('label', { htmlFor: input.id }, label), value);
+    };
     form.append(
-      el('h3', {}, 'Generate a machine from a source'),
-      el('div', { className: 'hint' }, 'Runs your local claude CLI with the new-machine skill (minutes, uses API credit). Use sources you trust.'),
+      el('div', { className: 'hd' }, el('h3', { id: 'gen-title' }, 'Generate a machine from a source')),
       err,
-      el('label', {}, 'Machine id', id),
-      el('label', {}, 'Documents or images (PDF, PNG, JPG, WebP, MD, TXT)', files),
-      el('label', {}, 'Link', url),
-      el('label', {}, 'Variant', variant),
-      el('div', { className: 'row' }, close, start),
+      el('div', { className: 'body' },
+        el('div', { className: 'note' }, 'Runs your local claude CLI with the new-machine skill (minutes, uses API credit). Give at least one file or link, from sources you trust.'),
+        field('Machine id', id),
+        field('Files', files, 'PDF, PNG, JPG, WebP, MD or TXT'),
+        field('Link', url),
+        field('Variant', variant),
+      ),
+      el('div', { className: 'foot' }, close, start),
     );
     form.onsubmit = async (ev) => {
       ev.preventDefault();
@@ -178,46 +265,74 @@ export function mountGenerate(controls: HTMLElement): void {
     running = true;
     btn.classList.add('busy');
     dlg.replaceChildren();
-    const status = el('div', {}, 'Starting…');
+    const title = el('h3', { id: 'gen-title' }, `Generating “${machineId}”`);
+    const time = el('span', { className: 'time' });
+    const status = el('div', { className: 'status' }, 'Working…');
+    status.setAttribute('role', 'status'); // announced when the job ends; the clock stays out of it
     const steps = el('ol');
-    const report = el('pre');
-    report.hidden = true;
-    const issues = el('pre');
-    issues.hidden = true;
-    const actions = el('div', { className: 'row' });
+    const body = el('div', { className: 'body' }, steps);
     const cancel = el('button', { type: 'button' }, 'Cancel');
     const hide = el('button', { type: 'button' }, 'Hide');
     hide.onclick = () => dlg.close();
     cancel.onclick = () => { cancel.disabled = true; void fetch(`${API}/jobs/${jobId}/cancel`, { method: 'POST', headers: HEADERS }); };
-    actions.append(hide, cancel);
-    const run = el('div', { className: 'run' }, el('h3', {}, `Generating “${machineId}”`), status, steps, report, issues, actions);
-    dlg.append(run);
+    const actions = el('div', { className: 'foot' }, hide, cancel);
+    dlg.append(el('div', { className: 'sheet' }, el('div', { className: 'hd' }, title, time), status, body, actions));
 
-    const t0 = startedAt;
     let cost = '';
-    const tick = () => { const s = Math.floor((Date.now() - t0) / 1000); status.textContent = `Working… ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}${cost}`; };
+    let report = '';
+    let durationMs: number | undefined;
+    const tick = () => { time.textContent = `${clock(Math.floor((Date.now() - startedAt) / 1000))}${cost}`; };
     timer = window.setInterval(tick, 1000);
     tick();
 
-    const addStep = (label: string) => { steps.querySelector('.cur')?.classList.remove('cur'); steps.append(el('li', { className: 'cur' }, label)); steps.scrollTop = steps.scrollHeight; };
+    const settle = () => {
+      const cur = steps.querySelector('.cur');
+      cur?.classList.remove('cur');
+      cur?.removeAttribute('aria-current');
+    };
+    const addStep = (label: string) => {
+      settle();
+      const li = el('li', { className: 'cur' }, el('span', {}, label));
+      li.setAttribute('aria-current', 'step');
+      steps.append(li);
+      body.scrollTop = body.scrollHeight;
+    };
     const finish = (e: Extract<GenEvent, { type: 'done' }>) => {
       running = false;
       clearInterval(timer);
       btn.classList.remove('busy');
-      steps.querySelector('.cur')?.classList.remove('cur');
-      status.className = e.status === 'ok' ? 'st-ok' : 'st-bad';
+      settle();
+      const ok = e.status === 'ok';
+      status.className = `status ${ok ? 'st-ok' : 'st-bad'}`;
       status.textContent = `${e.status.toUpperCase()}: ${e.message}`;
-      const lines = [...e.issues.map((i) => `${i.severity.toUpperCase()} ${i.code} ${i.message}`)];
-      if (e.status !== 'ok' && e.files.length) lines.push('', 'Partial files kept:', ...e.files.map((f) => `  ${f}`));
-      if (lines.length) { issues.textContent = lines.join('\n'); issues.hidden = false; }
-      actions.replaceChildren(el('button', { type: 'button' }, 'New'), el('button', { type: 'button' }, 'Close'));
-      (actions.children[0] as HTMLButtonElement).onclick = () => { markSeen(jobId); showForm(); };
-      (actions.children[1] as HTMLButtonElement).onclick = () => { markSeen(jobId); dlg.close(); };
-      if (e.status === 'ok') {
-        const open = el('a', { className: 'btn primary', href: `/?machine=${encodeURIComponent(machineId)}` }, 'Open machine');
+      // the run's own duration: the clock would be wrong for a result reopened later
+      time.hidden = durationMs === undefined;
+      time.textContent = durationMs === undefined ? '' : clock(Math.round(durationMs / 1000));
+      title.textContent = machineId;
+
+      const parts = el('div');
+      const claude = report ? fold('Claude’s report', el('pre', {}, report)) : null;
+      body.replaceChildren(parts);
+      if (e.issues.length) body.append(table('Issues', [['Severity', 'sev'], ['Issue']], e.issues.map((i) => [i.severity.toUpperCase(), `${i.code}: ${i.message}`])));
+      if (!ok && e.files.length) body.append(table('Partial files', [['Partial files kept']], e.files.map((f) => [f])));
+      if (steps.children.length) body.append(fold(`Build steps (${steps.children.length})`, steps, !ok));
+      if (claude) body.append(claude);
+      body.scrollTop = 0;
+
+      const again = el('button', { type: 'button' }, 'New');
+      const close = el('button', { type: 'button' }, 'Close');
+      again.onclick = () => { markSeen(jobId); showForm(); };
+      close.onclick = () => { markSeen(jobId); dlg.close(); };
+      actions.replaceChildren(again, close);
+      let primary: HTMLElement = close;
+      if (ok) {
+        const open = el('a', { className: 'primary', href: `/?machine=${encodeURIComponent(machineId)}` }, 'Open machine');
         open.onclick = () => markSeen(jobId);
         actions.append(open);
+        primary = open;
+        void listParts(machineId, parts, title).then((listed) => { if (!listed && claude) claude.open = true; });
       }
+      if (dlg.open) primary.focus();
     };
 
     void (async () => {
@@ -226,7 +341,8 @@ export function mountGenerate(controls: HTMLElement): void {
         await readEvents(res, (e) => {
           if (e.type === 'step') addStep(e.label);
           else if (e.type === 'result') {
-            report.textContent = e.text; report.hidden = !e.text;
+            report = e.text;
+            durationMs = e.stats?.durationMs;
             if (e.costUsd !== undefined) cost = ` · $${e.costUsd.toFixed(2)}`;
           } else if (e.type === 'done') finish(e);
         });

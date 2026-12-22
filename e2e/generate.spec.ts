@@ -1,4 +1,4 @@
-import { rmSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect } from '@playwright/test';
 
@@ -23,8 +23,15 @@ test('upload a pdf, watch steps, open the generated machine', async ({ page }, i
     await dlg.locator('input[name=id]').fill(id);
     await dlg.getByRole('button', { name: 'Generate' }).click();
 
-    await expect(dlg.locator('li', { hasText: 'Building the model in Blender' })).toBeVisible();
     await expect(dlg.getByText('OK: Machine generated and validated.')).toBeVisible({ timeout: 20000 });
+    // the fake claude copies drain-pump: its parts make up the list
+    const { name, parts } = JSON.parse(readFileSync(join(created('drain-pump'), 'machine.json'), 'utf8'));
+    await expect(dlg.getByRole('heading')).toHaveText(name);
+    const rows = dlg.getByRole('table', { name: 'Parts list' }).locator('tbody tr');
+    await expect(rows).toHaveCount(parts.length);
+    await expect(rows.first()).toContainText(parts[0].name);
+    await dlg.getByText(/^Build steps/).click(); // folded once the list is there
+    await expect(dlg.locator('li', { hasText: 'Building the model in Blender' })).toBeVisible();
     await expect(dlg.locator('pre').first()).toContainText('Parts:');
     await expect(dlg.getByText('$0.42')).toHaveCount(0); // cost is shown only while running
     const open = dlg.getByRole('link', { name: 'Open machine' });
