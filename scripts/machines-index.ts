@@ -30,7 +30,7 @@ export function listMachines(dir: string): MachineEntry[] {
 
 export function machinesPlugin(dir = resolve(import.meta.dirname, '..', 'machines')): Plugin {
   return {
-    name: 'partlab-machines',
+    name: 'eclate-machines',
     resolveId: (id) => (id === VIRTUAL ? RESOLVED : undefined),
     load: (id) => (id === RESOLVED ? `export const machines = ${JSON.stringify(listMachines(dir))};` : undefined),
     configureServer(server) {

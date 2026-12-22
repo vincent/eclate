@@ -73,7 +73,7 @@ function mount(id: string, { machine, model }: Loaded, debug: boolean): Mounted 
   quizBtn.onclick = () => { panelEl.hidden = true; quizBtn.disabled = true; quiz.open(); };
 
   if (debug) {
-    (window as unknown as Record<string, unknown>).__partlab = {
+    (window as unknown as Record<string, unknown>).__eclate = {
       viewer,
       quiz,
       machine,

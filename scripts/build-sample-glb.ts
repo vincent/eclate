@@ -39,7 +39,7 @@ const bin = Buffer.concat([posBuf, norBuf, idxBuf]);
 const bin4 = Buffer.concat([bin, Buffer.alloc((4 - (bin.length % 4)) % 4)]);
 
 const gltf = {
-  asset: { version: '2.0', generator: 'partlab build-sample-glb' },
+  asset: { version: '2.0', generator: 'eclate build-sample-glb' },
   scene: 0,
   scenes: [{ nodes: BOXES.map((_, i) => i) }],
   nodes: BOXES.map((b) => ({ name: b.name, mesh: 0, translation: b.pos, scale: b.size })),

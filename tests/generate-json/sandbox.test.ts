@@ -29,7 +29,7 @@ describe.skipIf(!netnsAvailable())('geometry sandbox', () => {
   });
 
   it('cannot write outside its directory', async () => {
-    const target = `/tmp/partlab-sandbox-escape-${process.pid}`;
+    const target = `/tmp/eclate-sandbox-escape-${process.pid}`;
     const r = await runGeometry(`import { writeFileSync } from 'node:fs';\nwriteFileSync('${target}', 'x');\n${head}${ok}`);
     expect(r.ok).toBe(false);
     expect(existsSync(target)).toBe(false);
@@ -46,8 +46,8 @@ describe.skipIf(!netnsAvailable())('geometry sandbox', () => {
   });
 
   it('does not see the parent environment', async () => {
-    process.env.PARTLAB_TEST_SECRET = 's3cret';
-    const r = await runGeometry(`if (process.env.PARTLAB_TEST_SECRET) throw new Error('leak');\n${head}${ok}`);
+    process.env.ECLATE_TEST_SECRET = 's3cret';
+    const r = await runGeometry(`if (process.env.ECLATE_TEST_SECRET) throw new Error('leak');\n${head}${ok}`);
     expect(r.ok).toBe(true);
   });
 

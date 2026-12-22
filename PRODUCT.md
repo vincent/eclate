@@ -10,7 +10,7 @@ Vocational students and curious adults learning how a machine is built. They exp
 
 ## Product Purpose
 
-partlab teaches machines by taking them apart. Success: a learner can name each part, say what it does and what it connects to.
+eclate teaches machines by taking them apart. Success: a learner can name each part, say what it does and what it connects to.
 
 ## Brand Personality
 

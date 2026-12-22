@@ -120,7 +120,7 @@ export function buildGlb(parts) {
   });
   meshes.forEach((m, i) => { m.primitives[0].material = i; });
   const gltf = {
-    asset: { version: '2.0', generator: 'partlab generate-json' },
+    asset: { version: '2.0', generator: 'eclate generate-json' },
     scene: 0,
     scenes: [{ nodes: parts.map((_, i) => i) }],
     nodes: parts.map((p, i) => ({ name: p.name, mesh: i, translation: p.pos })),

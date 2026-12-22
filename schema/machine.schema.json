@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://partlab.dev/schema/machine.schema.json",
+  "$id": "https://eclate.dev/schema/machine.schema.json",
   "title": "Machine",
-  "description": "A partlab machine: parts, connection graph and challenges. The engine is generic and reads only this.",
+  "description": "A eclate machine: parts, connection graph and challenges. The engine is generic and reads only this.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "id", "name", "lang", "model", "parts", "connections", "challenges"],

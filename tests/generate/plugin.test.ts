@@ -7,11 +7,11 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { generatePlugin, guardRequest, isLocalBind, stageRequest, MAX_FILES } from '../../scripts/generate/vite-plugin';
 
 const REPO = resolve(__dirname, '../..');
-const H = { 'x-partlab': '1', host: 'localhost:5173' };
+const H = { 'x-eclate': '1', host: 'localhost:5173' };
 
 describe('guardRequest', () => {
   it('needs the custom header', () => {
-    expect(guardRequest({ host: 'localhost:5173' })).toMatch(/X-Partlab/);
+    expect(guardRequest({ host: 'localhost:5173' })).toMatch(/X-Eclate/);
     expect(guardRequest(H)).toBeUndefined();
   });
   it('rejects foreign hosts (DNS rebinding) and origins (CSRF)', () => {
@@ -41,7 +41,7 @@ describe('stageRequest', () => {
     expect(r.sources.at(-1)).toEqual({ kind: 'url', url: 'https://example.com/x' });
   });
   it('rejects bad input and leaves no scratch dir behind', () => {
-    const before = readdirSync(tmpdir()).filter((n) => n.startsWith('partlab-gen-')).length;
+    const before = readdirSync(tmpdir()).filter((n) => n.startsWith('eclate-gen-')).length;
     const bad: unknown[] = [
       { id: 'Bad', url: 'https://e.com' },
       { id: 'ok', files: [{ name: 'evil.sh', dataBase64: b64('x') }] },
@@ -51,18 +51,18 @@ describe('stageRequest', () => {
       { id: 'ok', files: Array.from({ length: MAX_FILES + 1 }, () => ({ name: 'a.pdf', dataBase64: b64('x') })) },
     ];
     for (const b of bad) expect(() => stageRequest(b)).toThrow();
-    expect(readdirSync(tmpdir()).filter((n) => n.startsWith('partlab-gen-')).length).toBe(before);
+    expect(readdirSync(tmpdir()).filter((n) => n.startsWith('eclate-gen-')).length).toBe(before);
   });
 });
 
 describe('HTTP API (mock vite server, fake claude)', () => {
   let http: Server, base: string, root: string;
-  const FAKE_ENV = { CLAUDE_BIN: join(__dirname, 'fake-claude.mjs'), FAKE_SRC: join(REPO, 'machines/drain-pump'), PARTLAB_SKIP_BLENDER_CHECK: '1' };
+  const FAKE_ENV = { CLAUDE_BIN: join(__dirname, 'fake-claude.mjs'), FAKE_SRC: join(REPO, 'machines/drain-pump'), ECLATE_SKIP_BLENDER_CHECK: '1' };
   const saved = { ...process.env };
-  const hdr = { 'x-partlab': '1', 'content-type': 'application/json' };
+  const hdr = { 'x-eclate': '1', 'content-type': 'application/json' };
 
   beforeAll(async () => {
-    root = mkdtempSync(join(tmpdir(), 'partlab-test-'));
+    root = mkdtempSync(join(tmpdir(), 'eclate-test-'));
     Object.assign(process.env, FAKE_ENV, { FAKE_MODE: 'ok' });
     let handler: any;
     const plugin: any = generatePlugin();
@@ -94,7 +94,7 @@ describe('HTTP API (mock vite server, fake claude)', () => {
     expect((await r.json()).error).toMatch(/kebab/);
   });
   it('runs a job end to end over SSE and writes the machine into root', async () => {
-    const scratch = () => readdirSync(tmpdir()).filter((n) => n.startsWith('partlab-gen-'));
+    const scratch = () => readdirSync(tmpdir()).filter((n) => n.startsWith('eclate-gen-'));
     const before = new Set(scratch()); // other processes (a real generation) may own some
     const r = await post('/jobs', { id: 'http-one', url: 'https://example.com/m', files: [{ name: 'm.pdf', dataBase64: Buffer.from('%PDF').toString('base64') }] });
     expect(r.status).toBe(200);

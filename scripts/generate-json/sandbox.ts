@@ -21,7 +21,7 @@ export async function runGeometry(script: string, opts: SandboxOptions = {}): Pr
   if (!useNetns && !opts.unsafeNoNetns) {
     return { ok: false, log: 'sandbox unavailable: `unshare -rn` does not work here. Pass --unsafe-no-netns to run generated code without network isolation.' };
   }
-  const dir = mkdtempSync(join(tmpdir(), 'partlab-geo-'));
+  const dir = mkdtempSync(join(tmpdir(), 'eclate-geo-'));
   try {
     writeFileSync(join(dir, 'geometry.mjs'), script);
     copyFileSync(LIB, join(dir, 'lib.mjs'));

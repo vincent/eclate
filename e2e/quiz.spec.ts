@@ -5,20 +5,20 @@ test('quiz session: no leaks, feedback, persistence', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('/?machine=drain-pump&debug');
-  await page.waitForFunction(() => (window as any).__partlab);
+  await page.waitForFunction(() => (window as any).__eclate);
   await page.evaluate(() => localStorage.clear());
 
   await page.locator('#btn-quiz').click();
   await expect(page.locator('#panel')).toBeHidden();
   await page.getByTestId('start').click();
 
-  const names: string[] = await page.evaluate(() => (window as any).__partlab.machine.parts.map((p: any) => p.name));
+  const names: string[] = await page.evaluate(() => (window as any).__eclate.machine.parts.map((p: any) => p.name));
   for (let i = 0; i < 10; i++) {
     await expect(page.getByTestId('prompt')).toBeVisible();
     // the info panel must be empty during the quiz (no part name/summary leak)
     expect(await page.locator('#panel').innerText()).toBe('');
     const correct = await page.evaluate(() => {
-      const quiz = (window as any).__partlab.quiz;
+      const quiz = (window as any).__eclate.quiz;
       const q = quiz.state.questions[quiz.state.index];
       return { id: q.answer, kind: q.kind, wrongId: q.options.find((o: string) => o !== q.answer) };
     });
@@ -35,10 +35,10 @@ test('quiz session: no leaks, feedback, persistence', async ({ page }) => {
   expect(names.length).toBeGreaterThan(0);
 
   // progress persists across reload
-  const stored = await page.evaluate(() => localStorage.getItem('partlab:v1:progress:drain-pump'));
+  const stored = await page.evaluate(() => localStorage.getItem('eclate:v1:progress:drain-pump'));
   expect(stored).toContain('"wrong":1');
   await page.reload();
-  await page.waitForFunction(() => (window as any).__partlab);
+  await page.waitForFunction(() => (window as any).__eclate);
   await page.locator('#btn-quiz').click();
   await expect(page.getByTestId('review')).toBeVisible();
 
@@ -47,7 +47,7 @@ test('quiz session: no leaks, feedback, persistence', async ({ page }) => {
 
 test('quiz keyboard: number keys answer, Esc skips', async ({ page }) => {
   await page.goto('/?machine=drain-pump&debug');
-  await page.waitForFunction(() => (window as any).__partlab);
+  await page.waitForFunction(() => (window as any).__eclate);
   await page.evaluate(() => localStorage.clear());
   await page.locator('#btn-quiz').click();
   await page.getByTestId('start').click();

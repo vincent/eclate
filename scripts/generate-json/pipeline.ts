@@ -106,7 +106,7 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
   const draftDir = join(opts.root, 'machines', '_drafts', opts.id);
   if (existsSync(finalDir)) throw new Error(`machines/${opts.id} already exists; pick another id`);
 
-  const scratch = mkdtempSync(join(tmpdir(), 'partlab-genjson-'));
+  const scratch = mkdtempSync(join(tmpdir(), 'eclate-genjson-'));
   const base = buildPrompt({ docText: opts.docText, id: opts.id });
   const attempts: Attempt[] = [];
   let prompt = base;
@@ -136,7 +136,7 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
 
   const ok = last.problems.length === 0 && !!last.machine && !!last.glb;
   const dir = ok ? finalDir : draftDir;
-  const stage = mkdtempSync(join(tmpdir(), 'partlab-genjson-out-'));
+  const stage = mkdtempSync(join(tmpdir(), 'eclate-genjson-out-'));
   try {
     if (last.machine) writeFileSync(join(stage, 'machine.json'), JSON.stringify(last.machine, null, 2) + '\n');
     else if (lastReply) writeFileSync(join(stage, 'reply.txt'), lastReply);

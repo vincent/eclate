@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listMachines } from '../scripts/machines-index';
 
 let dir: string;
-beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'partlab-machines-')); });
+beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'eclate-machines-')); });
 afterEach(() => { rmSync(dir, { recursive: true, force: true }); vi.restoreAllMocks(); });
 
 function machine(id: string, json: string | object, glb = true): void {

@@ -13,7 +13,7 @@ type GenEvent =
   | { type: 'done'; status: 'ok' | 'invalid' | 'failed' | 'cancelled' | 'timeout'; issues: Issue[]; files: string[]; exitCode: number | null; message: string };
 
 const API = '/__generate';
-const HEADERS = { 'X-Partlab': '1' };
+const HEADERS = { 'X-Eclate': '1' };
 const EXTS = '.pdf,.png,.jpg,.jpeg,.webp,.md,.txt';
 const isSource = (f: File) => EXTS.split(',').some((x) => f.name.toLowerCase().endsWith(x));
 export const slugify = (s: string) => s.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
@@ -74,8 +74,8 @@ async function readEvents(res: Response, on: (e: GenEvent) => void): Promise<voi
 // Per-tab memory (sessionStorage survives a reload, not a new tab): which job this tab is watching,
 // and whether the user already dealt with its result. Lets a reload resume without a fresh tab
 // ever popping up somebody's old result.
-const WATCH_KEY = 'partlab:gen:watch';
-const SEEN_KEY = 'partlab:gen:seen';
+const WATCH_KEY = 'eclate:gen:watch';
+const SEEN_KEY = 'eclate:gen:seen';
 const get = (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } };
 const set = (k: string, v: string) => { try { sessionStorage.setItem(k, v); } catch { /* storage unavailable */ } };
 const isSeen = (id: string) => get(SEEN_KEY) === id;

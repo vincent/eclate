@@ -6,7 +6,19 @@ export interface StorageLike {
   removeItem(k: string): void;
 }
 
-export const storageKey = (machineId: string) => `partlab:v1:progress:${machineId}`;
+export const storageKey = (machineId: string) => `eclate:v1:progress:${machineId}`;
+/** Key used before the project was renamed; read once, then moved to `storageKey`. */
+const legacyKey = (machineId: string) => `partlab:v1:progress:${machineId}`;
+
+function readSaved(machineId: string, backend: StorageLike): string | null {
+  const raw = backend.getItem(storageKey(machineId));
+  if (raw !== null) return raw;
+  const old = backend.getItem(legacyKey(machineId));
+  if (old !== null) {
+    try { backend.setItem(storageKey(machineId), old); backend.removeItem(legacyKey(machineId)); } catch { /* quota: keep the old key, retry next load */ }
+  }
+  return old;
+}
 
 const memory = new Map<string, string>();
 const memoryBackend: StorageLike = {
@@ -20,7 +32,7 @@ export function defaultBackend(): StorageLike {
   try {
     const ls = (globalThis as { localStorage?: StorageLike }).localStorage;
     if (!ls) return memoryBackend;
-    ls.setItem('partlab:probe', '1'); ls.removeItem('partlab:probe');
+    ls.setItem('eclate:probe', '1'); ls.removeItem('eclate:probe');
     return ls;
   } catch { return memoryBackend; }
 }
@@ -30,7 +42,7 @@ const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) 
 /** Never throws. Corrupt/old data -> empty progress; part ids not in `validIds` are dropped. */
 export function loadProgress(machineId: string, validIds: ReadonlySet<string>, backend: StorageLike = defaultBackend()): Progress {
   try {
-    const raw = backend.getItem(storageKey(machineId));
+    const raw = readSaved(machineId, backend);
     if (!raw) return emptyProgress();
     const d = JSON.parse(raw) as Record<string, unknown>;
     switch (d.schema) { // add migrations as cases here
@@ -55,5 +67,5 @@ export function saveProgress(machineId: string, p: Progress, backend: StorageLik
 }
 
 export function resetProgress(machineId: string, backend: StorageLike = defaultBackend()): void {
-  try { backend.removeItem(storageKey(machineId)); } catch { /* ignore */ }
+  try { backend.removeItem(storageKey(machineId)); backend.removeItem(legacyKey(machineId)); } catch { /* ignore */ }
 }

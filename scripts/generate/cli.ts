@@ -14,7 +14,7 @@ const inputs = args.filter((a, i) => !a.startsWith('--') && !['--id', '--variant
 const id = opt('--id');
 if (!id || !inputs.length) (console.error('usage: npm run generate -- <file-or-url>... --id <kebab-id> [--variant "<text>"]'), process.exit(2));
 
-const scratchDir = mkdtempSync(join(tmpdir(), 'partlab-gen-'));
+const scratchDir = mkdtempSync(join(tmpdir(), 'eclate-gen-'));
 const cleanup = () => rmSync(scratchDir, { recursive: true, force: true });
 let job: Job;
 try {
@@ -38,7 +38,12 @@ const print = (e: GenEvent) => {
   if (e.type === 'step') console.log(`-> ${e.label}`);
   else if (e.type === 'text') console.log(`   ${e.text.trim().replace(/\n/g, '\n   ')}`);
   else if (e.type === 'log') console.error(e.text);
-  else if (e.type === 'result') console.log(`\n${e.text}\n${e.costUsd !== undefined ? `cost: $${e.costUsd.toFixed(2)}` : ''}`);
+  else if (e.type === 'result') {
+    console.log(`\n${e.text}\n${e.costUsd !== undefined ? `cost: $${e.costUsd.toFixed(2)}` : ''}`);
+    const s = e.stats;
+    const sec = (ms?: number) => (ms === undefined ? '?' : `${(ms / 1000).toFixed(0)}s`);
+    if (s) console.log(`time: ${sec(s.durationMs)} (API ${sec(s.apiMs)}), turns: ${s.turns ?? '?'}, tokens in/cache read/cache write/out: ${[s.inputTokens, s.cacheReadTokens, s.cacheWriteTokens, s.outputTokens].map((n) => n ?? '?').join('/')}`);
+  }
 };
 job.subscribe(print);
 const done = await job.done;

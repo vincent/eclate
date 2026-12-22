@@ -4,7 +4,7 @@
  * Shared by the dev-server plugin (vite-plugin.ts) and the CLI (cli.ts).
  */
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateMachine } from '../../src/machine/validate.js';
@@ -17,12 +17,13 @@ export interface JobRequest { id: string; variant?: string; sources: Source[]; s
 
 export type Status = 'ok' | 'invalid' | 'failed' | 'cancelled' | 'timeout';
 export interface Issue { severity: 'error' | 'warning'; code: string; message: string }
+export interface RunStats { durationMs?: number; apiMs?: number; turns?: number; inputTokens?: number; cacheReadTokens?: number; cacheWriteTokens?: number; outputTokens?: number }
 export type GenEvent =
   | { type: 'start'; jobId: string; id: string; startedAt: number }
   | { type: 'step'; label: string }
   | { type: 'text'; text: string }
   | { type: 'log'; text: string }
-  | { type: 'result'; text: string; costUsd?: number; isError: boolean }
+  | { type: 'result'; text: string; costUsd?: number; isError: boolean; stats?: RunStats }
   | { type: 'done'; status: Status; issues: Issue[]; files: string[]; exitCode: number | null; message: string };
 
 export const ALLOWED_TOOLS = [
@@ -79,10 +80,13 @@ export function buildArgs(req: JobRequest, env: NodeJS.ProcessEnv = process.env)
     '--permission-mode', 'acceptEdits',
     '--strict-mcp-config', // do not touch the user's MCP servers (mail, drive, live Blender...)
     '--no-session-persistence',
+    '--setting-sources', 'project,local', // skip the user's plugins and hooks: slower start, restyled report
+    '--model', env.ECLATE_GEN_MODEL || 'sonnet',
+    '--effort', env.ECLATE_GEN_EFFORT || 'medium',
     '--allowedTools', ALLOWED_TOOLS.join(','),
   ];
   if (req.scratchDir) args.push('--add-dir', req.scratchDir);
-  if (env.PARTLAB_GEN_MAX_USD) args.push('--max-budget-usd', env.PARTLAB_GEN_MAX_USD);
+  if (env.ECLATE_GEN_MAX_USD) args.push('--max-budget-usd', env.ECLATE_GEN_MAX_USD);
   return args;
 }
 
@@ -98,6 +102,7 @@ function stepLabel(name: string, input: Record<string, unknown>): string | undef
     case 'Glob': case 'Grep': return undefined;
     case 'Bash': {
       const c = s('command');
+      if (/check-machine/.test(c)) return 'Building, validating and rendering the model';
       if (/\bblender\b/.test(c)) return /--preview/.test(c) ? 'Rendering previews in Blender' : 'Building the model in Blender';
       if (/validate/.test(c)) return 'Validating machine data';
       if (/pdftoppm/.test(c)) return 'Rendering PDF pages to images';
@@ -106,6 +111,18 @@ function stepLabel(name: string, input: Record<string, unknown>): string | undef
     }
     default: return `Using ${name}`;
   }
+}
+
+const num = (v: unknown) => (typeof v === 'number' ? v : undefined);
+
+/** Timing and token counts of a final `result` line, or undefined if it carries none. */
+function runStats(e: any): RunStats | undefined {
+  const stats: RunStats = {
+    durationMs: num(e.duration_ms), apiMs: num(e.duration_api_ms), turns: num(e.num_turns),
+    inputTokens: num(e.usage?.input_tokens), cacheReadTokens: num(e.usage?.cache_read_input_tokens),
+    cacheWriteTokens: num(e.usage?.cache_creation_input_tokens), outputTokens: num(e.usage?.output_tokens),
+  };
+  return Object.values(stats).some((v) => v !== undefined) ? stats : undefined;
 }
 
 /** One stdout line of `claude --output-format stream-json` -> zero or more events. Never throws. */
@@ -124,7 +141,7 @@ export function parseLine(line: string): GenEvent[] {
     return out;
   }
   if (e?.type === 'result') {
-    return [{ type: 'result', text: String(e.result ?? ''), costUsd: typeof e.total_cost_usd === 'number' ? e.total_cost_usd : undefined, isError: !!e.is_error }];
+    return [{ type: 'result', text: String(e.result ?? ''), costUsd: typeof e.total_cost_usd === 'number' ? e.total_cost_usd : undefined, isError: !!e.is_error, stats: runStats(e) }];
   }
   return [];
 }
@@ -155,6 +172,19 @@ export function checkResult(root: string, id: string): Check {
 
 // ---------- jobs ----------
 
+/** Appends each raw stream-json line, stamped with ms since the start, to .gen-logs/ (timing analysis). Never throws. */
+function timingLog(root: string, id: string, startedAt: number): (line: string) => void {
+  const dir = join(root, '.gen-logs');
+  const file = join(dir, `${id}-${startedAt}.jsonl`);
+  return (line) => {
+    if (!line.trim()) return;
+    try {
+      mkdirSync(dir, { recursive: true });
+      appendFileSync(file, `${JSON.stringify({ ms: Date.now() - startedAt, line })}\n`);
+    } catch { /* the log is only diagnostic */ }
+  };
+}
+
 export interface Preflight { ok: boolean; claude: string; blender: string; problems: string[] }
 
 export function claudeBin(env: NodeJS.ProcessEnv = process.env): string { return env.CLAUDE_BIN || 'claude'; }
@@ -165,7 +195,7 @@ export function preflight(env: NodeJS.ProcessEnv = process.env): Preflight {
     return r.error || r.status !== 0 ? '' : (r.stdout.trim().split('\n')[0] ?? '');
   };
   const claude = probe(claudeBin(env));
-  const blender = env.PARTLAB_SKIP_BLENDER_CHECK ? 'skipped' : probe('blender');
+  const blender = env.ECLATE_SKIP_BLENDER_CHECK ? 'skipped' : probe('blender');
   const problems: string[] = [];
   if (!claude) problems.push(`"${claudeBin(env)}" not found or not working (set CLAUDE_BIN to the claude executable)`);
   if (!blender) problems.push('"blender" not found on PATH');
@@ -209,11 +239,13 @@ export class Job {
     this.child = child;
     const timer = setTimeout(() => { this.timedOut = true; this.kill(); }, this.timeoutMs);
     let buf = '';
+    const record = timingLog(this.root, this.req.id, this.startedAt);
+    const consume = (line: string) => { record(line); for (const e of parseLine(line)) this.emit(e); };
     child.stdout!.setEncoding('utf8').on('data', (d: string) => {
       buf += d;
       let i: number;
       while ((i = buf.indexOf('\n')) >= 0) {
-        for (const e of parseLine(buf.slice(0, i))) this.emit(e);
+        consume(buf.slice(0, i));
         buf = buf.slice(i + 1);
       }
     });
@@ -224,7 +256,7 @@ export class Job {
       if (ended) return;
       ended = true;
       clearTimeout(timer);
-      for (const e of parseLine(buf)) this.emit(e);
+      consume(buf);
       this.finish(code, spawnError, errBuf);
     };
     child.on('error', (err) => end(null, err));
@@ -278,7 +310,7 @@ export function startJob(req: JobRequest, opts: StartOptions = {}): Job {
   if (activeJob()) throw Object.assign(new Error('a generation is already running'), { code: 'BUSY' });
   const pre = preflight(env);
   if (!pre.ok) throw new Error(pre.problems.join('; '));
-  const timeoutMs = opts.timeoutMs ?? (Number(env.PARTLAB_GEN_TIMEOUT_MIN) || 30) * 60000;
+  const timeoutMs = opts.timeoutMs ?? (Number(env.ECLATE_GEN_TIMEOUT_MIN) || 30) * 60000;
   const job = new Job(`job${Date.now().toString(36)}${++counter}`, req, root, env, timeoutMs);
   active = job;
   last = job;

@@ -53,7 +53,11 @@ describe('command line', () => {
     expect(a[a.indexOf('--allowedTools') + 1]).toBe(ALLOWED_TOOLS.join(','));
     expect(a[a.indexOf('--add-dir') + 1]).toBe('/tmp/a');
     expect(a).not.toContain('--max-budget-usd');
-    expect(buildArgs(req, { PARTLAB_GEN_MAX_USD: '3' })).toEqual(expect.arrayContaining(['--max-budget-usd', '3']));
+    expect(a[a.indexOf('--setting-sources') + 1]).toBe('project,local');
+    expect(a[a.indexOf('--model') + 1]).toBe('sonnet');
+    expect(a[a.indexOf('--effort') + 1]).toBe('medium');
+    expect(buildArgs(req, { ECLATE_GEN_MODEL: 'opus', ECLATE_GEN_EFFORT: 'low' })).toEqual(expect.arrayContaining(['opus', 'low']));
+    expect(buildArgs(req, { ECLATE_GEN_MAX_USD: '3' })).toEqual(expect.arrayContaining(['--max-budget-usd', '3']));
   });
 });
 
@@ -62,6 +66,7 @@ describe('parseLine', () => {
   it('maps tool_use to readable steps', () => {
     expect(parseLine(asst({ type: 'tool_use', name: 'Read', input: { file_path: '/a/b/man.pdf' } }))).toEqual([{ type: 'step', label: 'Reading man.pdf' }]);
     expect(parseLine(asst({ type: 'tool_use', name: 'Bash', input: { command: 'blender -b -P x.py -- --preview /t' } }))).toEqual([{ type: 'step', label: 'Rendering previews in Blender' }]);
+    expect(parseLine(asst({ type: 'tool_use', name: 'Bash', input: { command: 'npm run check-machine -- x' } }))).toEqual([{ type: 'step', label: 'Building, validating and rendering the model' }]);
     expect(parseLine(asst({ type: 'tool_use', name: 'Bash', input: { command: 'npm run validate:strict' } }))).toEqual([{ type: 'step', label: 'Validating machine data' }]);
     expect(parseLine(asst({ type: 'tool_use', name: 'WebFetch', input: { url: 'https://example.com/x' } }))).toEqual([{ type: 'step', label: 'Fetching example.com' }]);
     expect(parseLine(asst({ type: 'tool_use', name: 'Grep', input: {} }))).toEqual([]);
@@ -74,6 +79,10 @@ describe('parseLine', () => {
   it('maps result with cost and error flag', () => {
     expect(parseLine(JSON.stringify({ type: 'result', result: 'done', total_cost_usd: 0.5, is_error: false }))).toEqual([{ type: 'result', text: 'done', costUsd: 0.5, isError: false }]);
   });
+  it('maps result timing and tokens', () => {
+    const line = JSON.stringify({ type: 'result', result: 'done', duration_ms: 9000, duration_api_ms: 7000, num_turns: 4, usage: { input_tokens: 10, output_tokens: 20 } });
+    expect(parseLine(line)).toEqual([expect.objectContaining({ stats: { durationMs: 9000, apiMs: 7000, turns: 4, inputTokens: 10, outputTokens: 20 } })]);
+  });
   it('never throws on junk', () => {
     expect(parseLine('')).toEqual([]);
     expect(parseLine('not json')).toEqual([{ type: 'log', text: 'not json' }]);
@@ -83,7 +92,7 @@ describe('parseLine', () => {
 
 describe('checkResult', () => {
   let root: string;
-  beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'partlab-test-')); mkdirSync(join(root, 'machines')); });
+  beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'eclate-test-')); mkdirSync(join(root, 'machines')); });
   afterEach(() => rmSync(root, { recursive: true, force: true }));
   const put = (id: string, patch?: (d: any) => void) => {
     cpSync(SRC, join(root, 'machines', id), { recursive: true });
@@ -122,9 +131,9 @@ describe('checkResult', () => {
 
 describe('startJob with a fake claude', () => {
   let root: string;
-  const env = (mode: string, extra: NodeJS.ProcessEnv = {}) => ({ ...process.env, CLAUDE_BIN: FAKE, FAKE_MODE: mode, FAKE_SRC: SRC, PARTLAB_SKIP_BLENDER_CHECK: '1', ...extra });
+  const env = (mode: string, extra: NodeJS.ProcessEnv = {}) => ({ ...process.env, CLAUDE_BIN: FAKE, FAKE_MODE: mode, FAKE_SRC: SRC, ECLATE_SKIP_BLENDER_CHECK: '1', ...extra });
   const src = [{ kind: 'url' as const, url: 'https://example.com/m' }];
-  beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'partlab-test-')); });
+  beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'eclate-test-')); });
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
   it('ok: streams steps, result, then done=ok', async () => {
@@ -142,6 +151,9 @@ describe('startJob with a fake claude', () => {
     expect(types).toContain('step');
     expect(events.find((e) => e.type === 'result')).toMatchObject({ costUsd: 0.42, isError: false });
     expect(types.at(-1)).toBe('done');
+    const log = readFileSync(join(root, '.gen-logs', `fake-one-${job.startedAt}.jsonl`), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    expect(log.length).toBeGreaterThan(3);
+    expect(JSON.parse(log.at(-1).line).type).toBe('result');
     // late subscriber gets the whole history
     const late: GenEvent[] = [];
     job.subscribe((e) => late.push(e));

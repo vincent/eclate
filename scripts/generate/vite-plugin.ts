@@ -22,7 +22,7 @@ const dropDir = (dir: string) => rmSync(dir, { recursive: true, force: true });
 
 /** Returns a rejection reason, or undefined if the request may proceed. */
 export function guardRequest(headers: IncomingHttpHeaders): string | undefined {
-  if (headers['x-partlab'] !== '1') return 'missing X-Partlab header';
+  if (headers['x-eclate'] !== '1') return 'missing X-Eclate header';
   const host = String(headers.host ?? '').replace(/:\d+$/, '');
   if (!LOCAL_HOSTS.has(host)) return `host not allowed: ${host}`;
   if (headers.origin) {
@@ -63,7 +63,7 @@ export function stageRequest(body: any): { id: string; variant?: string; sources
   const files: any[] = Array.isArray(body?.files) ? body.files : [];
   if (files.length > MAX_FILES) throw new Error(`at most ${MAX_FILES} files`);
   const sources: Source[] = [];
-  const scratchDir = mkdtempSync(join(tmpdir(), 'partlab-gen-'));
+  const scratchDir = mkdtempSync(join(tmpdir(), 'eclate-gen-'));
   try {
     let total = 0;
     const used = new Set<string>();
@@ -92,11 +92,11 @@ export function stageRequest(body: any): { id: string; variant?: string; sources
 export function generatePlugin(): Plugin {
   const jobs = new Map<string, Job>();
   return {
-    name: 'partlab-generate',
+    name: 'eclate-generate',
     apply: 'serve',
     configureServer(server) {
       if (!isLocalBind(server.config.server.host)) {
-        server.config.logger.warn('[partlab] generate API disabled: dev server is exposed beyond localhost');
+        server.config.logger.warn('[eclate] generate API disabled: dev server is exposed beyond localhost');
         return;
       }
       const root = server.config.root;

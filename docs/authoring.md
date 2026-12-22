@@ -34,16 +34,18 @@ Warnings: `ORPHAN_PART`, `UNREACHABLE_PARTS`, `PART_NO_CHALLENGE`, `GLB_NODE_UNM
 - Authored `identify-part` / `which-part-does` challenges are asked first. Any part that is neither a `target` nor an `answer` gets generated questions (identify-part, plus a `which-part-does` built from its `summary`, skipped if the summary contains the part's own name). Cover every part with an authored challenge for the best questions (`PART_NO_CHALLENGE` warns about gaps).
 - "What does X connect to?" questions are always generated from `connections`, using each connection's `label` as the question text; distractors are parts that are not linked to X, preferring same `group`. Write labels that make sense without naming the answer.
 - Generated distractors are ranked: connected parts, then same `group`, then two hops away, then anything else. Give related parts a shared `group`.
-- Progress is stored per part in `localStorage` (`partlab:v1:progress:<machine id>`); renaming or removing a part id drops its history.
+- Progress is stored per part in `localStorage` (`eclate:v1:progress:<machine id>`); renaming or removing a part id drops its history.
 - `symptom-suspects` is ignored in v1.
 
 ## Generating from a source
 Both entry points run your local `claude` CLI headless with the `new-machine` skill (`.claude/skills/new-machine/SKILL.md`) and then re-validate the result themselves. A run takes minutes and spends API credit. Needs `claude`, `blender` and (for PDFs) `pdftoppm` on `PATH`.
 - **Dialog (dev server only):** `npm run dev`, click "Generate machine", give an id, files (PDF, PNG, JPG, WebP, MD, TXT) and/or a link. Dropping supported files anywhere on the page opens the dialog with them selected. Progress streams live; on success "Open machine" loads `/?machine=<id>`. The dialog and its `/__generate` API do not exist in `npm run build` or `npm run preview`, and are disabled if the dev server is exposed beyond localhost (`--host`).
+- **Check:** `npm run check-machine -- <id>` builds `scripts/build-<id>.py`, solves `explode`, validates that machine (warnings fail) and renders previews to `.gen-logs/preview/<id>/`.
 - **CLI:** `npm run generate -- manual.pdf https://example.com/page --id coffee-grinder [--variant "model X"]`. Exit 0 only if the machine validates.
 - Reloading the page mid-run reattaches: the dev server keeps each job's event history, so the progress view replays. A finished job's result reopens once in the tab that was watching it. Restarting the dev server (or editing `scripts/generate/` or `vite.config.ts`, which restarts it) drops the in-memory job state; a claude process already started keeps running but the page can no longer follow it.
 - One generation at a time. Cancelling, timing out or a failed validation keeps the partial files (`machines/<id>/`, `scripts/build-<id>.py`) for you to fix or delete. Nothing is committed.
-- Env: `CLAUDE_BIN` (claude executable, default `claude`), `PARTLAB_GEN_MAX_USD` (budget cap passed to `--max-budget-usd`), `PARTLAB_GEN_TIMEOUT_MIN` (default 30).
+- Env: `CLAUDE_BIN` (claude executable, default `claude`), `ECLATE_GEN_MAX_USD` (budget cap passed to `--max-budget-usd`), `ECLATE_GEN_TIMEOUT_MIN` (default 30), `ECLATE_GEN_MODEL` (default `sonnet`), `ECLATE_GEN_EFFORT` (default `medium`). Your user settings, plugins and hooks are not loaded (`--setting-sources project,local`).
+- Each run's stream is logged with timestamps to `.gen-logs/<id>-<start>.jsonl` (git-ignored; it quotes the sources).
 - **Trust:** claude runs with `--permission-mode acceptEdits` and a tool allowlist (Read/Write/Edit, WebFetch, `blender`, `npm run`, `npx tsx`, `pdftoppm`, `npx playwright`), without your MCP servers. The allowlist limits the damage but does not remove the risk: `blender -P` runs Python that claude wrote after reading the source. Only use sources you trust.
 - Tests use a fake claude (`tests/generate/fake-claude.mjs`); the e2e spec `e2e/generate.spec.ts` runs against its own dev server on port 4174.
 

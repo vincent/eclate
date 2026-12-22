@@ -24,7 +24,7 @@ export function prepareDoc(text: string): { text: string; truncated: boolean } {
 
 export function buildPrompt({ docText, id }: PromptInput): string {
   const doc = prepareDoc(docText);
-  return `You author data for "partlab", an educational web game where students explode a 3D machine, learn each part and take quizzes. Produce a machine from the source document below.
+  return `You author data for "eclate", an educational web game where students explode a 3D machine, learn each part and take quizzes. Produce a machine from the source document below.
 
 Reply with exactly two sections and nothing else (no commentary, no markdown outside them):
 <machine_json>

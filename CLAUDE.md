@@ -1,14 +1,15 @@
-# partlab
+# eclate
 
 Educational web game: explode a 3D machine, learn each part, take quizzes. Static site: TypeScript, three.js, Vite.
 
 ## Commands
-- `npm run dev`, then `/?machine=<id>` (default `drain-pump`). Add `&debug` to expose `window.__partlab`.
+- `npm run dev`, then `/?machine=<id>` (default `drain-pump`). Add `&debug` to expose `window.__eclate`.
 - `npm run typecheck`, `npm test` (vitest), `npm run test:e2e` (Playwright; needs `npx playwright install chromium`; also starts a dev server on :4174 with a fake claude).
 - `npm run validate:strict`: machine data, warnings fail.
 - `npm run gen:types`: regenerate types after a schema change.
 - `npm run build`.
 - `npm run generate -- <file|url>... --id <id>`: generate a machine with the local `claude` CLI and the `new-machine` skill. Same thing from the dev-server UI ("Generate machine" button, dev only). See `docs/authoring.md`.
+- `npm run check-machine -- <id>`: build `scripts/build-<id>.py`, solve explode, validate that machine, render previews. The `new-machine` skill inlines the `bpy_common` helpers and a sample `machine.json` (checked by `tests/skill-reference.test.ts`).
 - `npm run solve-explode -- machines/<id>/machine.json [--dry-run]`: computes `explode` from each part's optional `assembly` (axis, order, parent) and the model's boxes. Rewrites the file.
 - `npm run generate:json -- <doc> --id <id>`: lighter generator (one text-only `claude -p` per attempt, schematic primitive model, retries on validator errors, failures go to `machines/_drafts/<id>/`). Dev only; see `docs/authoring.md`.
 

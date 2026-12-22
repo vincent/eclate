@@ -4,3 +4,4 @@ test-results
 playwright-report
 __pycache__
 machines/_drafts/
+.gen-logs/

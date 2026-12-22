@@ -14,7 +14,7 @@ test('upload a pdf, watch steps, open the generated machine', async ({ page }, i
   test.info().annotations.push({ type: 'note', description: 'writes machines/' + id });
   try {
     await page.goto('/?machine=drain-pump&debug');
-    await page.waitForFunction(() => (window as any).__partlab);
+    await page.waitForFunction(() => (window as any).__eclate);
     await page.locator('#btn-generate').click();
     const dlg = page.locator('#gen-dlg');
     await expect(dlg).toBeVisible();

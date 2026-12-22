@@ -14,7 +14,7 @@ export default defineConfig({
         CLAUDE_BIN: join(import.meta.dirname, 'tests/generate/fake-claude.mjs'),
         FAKE_SRC: join(import.meta.dirname, 'machines/drain-pump'),
         FAKE_DELAY_MS: '150',
-        PARTLAB_SKIP_BLENDER_CHECK: '1',
+        ECLATE_SKIP_BLENDER_CHECK: '1',
       },
     },
   ],

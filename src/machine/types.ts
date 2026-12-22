@@ -23,7 +23,7 @@ export type Vec31 = [number, number, number];
 export type Challenge = IdentifyPart | WhichPartDoes | SymptomSuspects;
 
 /**
- * A partlab machine: parts, connection graph and challenges. The engine is generic and reads only this.
+ * A eclate machine: parts, connection graph and challenges. The engine is generic and reads only this.
  */
 export interface Machine {
   $schema?: string;

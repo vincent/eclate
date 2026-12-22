@@ -17,7 +17,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Euler, Matrix, Vector
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -50,8 +50,9 @@ def box(size, loc, material, bevel=0.0, rot=None):
     bmesh.ops.scale(bm, vec=size, verts=bm.verts)
     if bevel:
         bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=3, affect="EDGES", profile=0.5)
-    if rot:
-        bmesh.ops.rotate(bm, matrix=rot, verts=bm.verts)
+    if rot:  # 3x3 Matrix, or XYZ angles in radians
+        m = Euler(rot).to_matrix() if isinstance(rot, (tuple, list)) else rot
+        bmesh.ops.rotate(bm, matrix=m, verts=bm.verts)
     bmesh.ops.translate(bm, vec=loc, verts=bm.verts)
     return obj("p", bm, material)
 
@@ -122,6 +123,48 @@ def text(body, size, loc, material, depth=0.01, angle=0.0):
     return o
 
 
+def ring(r0, r1, z0, z1, material, x=0.0, y=0.0, seg=64):
+    """Flat ring / hollow cylinder about Z, from z0 to z1."""
+    return revolve([(r0, z0), (r1, z0), (r1, z1), (r0, z1)], material, seg, (x, y, 0))
+
+
+def disc(r, z0, z1, material, x=0.0, y=0.0, seg=48):
+    """Solid cylinder along Z, from z0 to z1."""
+    return cyl(r, z1 - z0, (x, y, (z0 + z1) / 2), material, seg=seg)
+
+
+def xcyl(r, x0, x1, material, y=0.0, z=0.0, seg=40):
+    """Solid cylinder along X, from x0 to x1."""
+    return cyl(r, x1 - x0, ((x0 + x1) / 2, y, z), material, (1, 0, 0), seg)
+
+
+def ycyl(r, y0, y1, material, x=0.0, z=0.0, seg=40):
+    """Solid cylinder along Y, from y0 to y1."""
+    return cyl(r, y1 - y0, (x, (y0 + y1) / 2, z), material, (0, 1, 0), seg)
+
+
+def slab(x0, x1, y0, y1, z0, z1, material, bevel=0.0):
+    """Box given by its min/max on each axis."""
+    return box((x1 - x0, y1 - y0, z1 - z0), ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), material, bevel)
+
+
+def polar(a, r, x=0.0, y=0.0, z=0.0):
+    """Point at angle a (radians) on a circle of radius r around (x, y), at height z."""
+    return Vector((x + r * math.cos(a), y + r * math.sin(a), z))
+
+
+def pipe(points, radius, material, seg=16):
+    """Straight runs with a ball at each bend. Returns a list of pieces (use `tube` for smooth curves)."""
+    pts = [Vector(p) for p in points]
+    out = [cyl(radius, (b - a).length, (a + b) / 2, material, b - a, seg) for a, b in zip(pts, pts[1:])]
+    for p in pts[1:-1]:
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=radius)
+        bmesh.ops.translate(bm, vec=p, verts=bm.verts)
+        out.append(obj("p", bm, material))
+    return out
+
+
 def cut(target, cutter):
     mod = target.modifiers.new("cut", "BOOLEAN")
     mod.operation = "DIFFERENCE"
@@ -168,9 +211,9 @@ def preview(out, assembled=(1.6, (0, 0, 0)), exploded=(5.0, (0, 0, 0.3)), view=(
     prev = Path(sys.argv[sys.argv.index("--preview") + 1])
     prev.mkdir(parents=True, exist_ok=True)
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = 48
+    scene.cycles.samples = 12
     scene.cycles.use_denoising = False
-    scene.render.resolution_x, scene.render.resolution_y = 1200, 900
+    scene.render.resolution_x, scene.render.resolution_y = 800, 600
     scene.world = bpy.data.worlds.new("w")
     scene.world.use_nodes = True
     bg = next(n for n in scene.world.node_tree.nodes if n.type == "BACKGROUND")

@@ -1,5 +1,5 @@
 {
-  "name": "partlab",
+  "name": "eclate",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -13,6 +13,7 @@
     "validate:strict": "tsx scripts/validate-machines.ts --strict",
     "scaffold": "tsx scripts/scaffold-machine.ts",
     "solve-explode": "tsx scripts/solve-explode.ts",
+    "check-machine": "tsx scripts/check-machine.ts",
     "generate": "tsx scripts/generate/cli.ts",
     "generate:json": "tsx scripts/generate-machine.ts",
     "typecheck": "tsc --noEmit",
