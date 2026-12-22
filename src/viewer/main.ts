@@ -13,7 +13,7 @@ import { mountQuiz, type QuizUI } from '../quiz/ui/panel';
 
 const $ = (id: string) => document.getElementById(id)!;
 const DEFAULT_ID = 'drain-pump';
-const INTRO_MS = 3000;
+const INTRO_MS = 2000;
 
 // The title holds the page alone first. The first machine loads behind it and flies in as the bars appear.
 const intro = new Promise<void>((done) => setTimeout(() => { document.body.classList.remove('intro'); done(); }, INTRO_MS));
