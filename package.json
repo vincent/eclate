@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "desktop:dev": "tsx scripts/build-desktop.ts dev",
+    "desktop:build": "tsx scripts/build-desktop.ts build",
+    "desktop:assets": "tsx scripts/build-desktop.ts assets",
     "preview": "vite preview --port 4173",
     "gen:types": "json2ts -i schema/machine.schema.json -o src/machine/types.ts --additionalProperties=false",
     "gen:sample-glb": "tsx scripts/build-sample-glb.ts",
@@ -29,6 +32,7 @@
     "@types/node": "^26.6.12",
     "@types/three": "^0.187.0",
     "ajv": "^8.20.0",
+    "esbuild": "^0.28.2",
     "jsdom": "^31.3.0",
     "json-schema-to-typescript": "^16.0.0",
     "tsx": "^4.23.16",

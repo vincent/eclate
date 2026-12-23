@@ -1,0 +1,37 @@
+# Builds the desktop app on each OS (tinyjs cannot cross-compile). Unsigned; run by hand.
+name: desktop
+on: workflow_dispatch
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-15, windows-latest] # ubuntu-22.04: oldest glibc tinyjs supports
+    runs-on: ${{ matrix.os }}
+    env:
+      TINYJS_VERSION: v0.83.2 # also pinned in scripts/build-desktop.ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libayatana-appindicator3-1
+      - if: runner.os != 'Windows'
+        name: Install tinyjs
+        run: |
+          curl -fsSL https://tinyjs.app/install | TINYJS_NO_MODIFY_PATH=1 sh
+          echo "TINYJS=$HOME/.tinyjs/tinyjs" >> "$GITHUB_ENV"
+      - if: runner.os == 'Windows'
+        name: Install tinyjs
+        shell: pwsh
+        run: |
+          irm https://tinyjs.app/install.ps1 | iex
+          "TINYJS=$env:LOCALAPPDATA\tinyjs\tinyjs.cmd" >> $env:GITHUB_ENV
+      - run: npm run desktop:build
+      - if: runner.os != 'Windows'
+        run: tar -czf eclate-desktop.tar.gz -C desktop/dist . # keeps the executable bits
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eclate-desktop-${{ runner.os }}
+          path: ${{ runner.os == 'Windows' && 'desktop/dist' || 'eclate-desktop.tar.gz' }}

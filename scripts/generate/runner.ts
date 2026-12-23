@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { validateMachine } from '../../src/machine/validate.js';
 import { readGlbNodes } from '../../src/machine/glb.js';
 
-export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+/** ECLATE_ROOT: the desktop app runs a bundled copy of this code against its own workspace. */
+export const REPO_ROOT = process.env.ECLATE_ROOT || resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 export type Source = { kind: 'file'; path: string } | { kind: 'url'; url: string };
 export interface JobRequest { id: string; variant?: string; sources: Source[]; scratchDir?: string }
@@ -202,6 +203,8 @@ export function preflight(env: NodeJS.ProcessEnv = process.env): Preflight {
   return { ok: !problems.length, claude, blender, problems };
 }
 
+const WINDOWS = process.platform === 'win32';
+
 export class Job {
   readonly history: GenEvent[] = [];
   private subs = new Set<(e: GenEvent) => void>();
@@ -234,7 +237,8 @@ export class Job {
   start(): void {
     this.emit({ type: 'start', jobId: this.jobId, id: this.req.id, startedAt: this.startedAt });
     const child = spawn(claudeBin(this.env), buildArgs(this.req, this.env), {
-      cwd: this.root, env: this.env, stdio: ['ignore', 'pipe', 'pipe'], detached: true,
+      cwd: this.root, env: this.env, stdio: ['ignore', 'pipe', 'pipe'],
+      detached: !WINDOWS, windowsHide: true, // detached: its own process group, so kill() takes its children too
     });
     this.child = child;
     const timer = setTimeout(() => { this.timedOut = true; this.kill(); }, this.timeoutMs);
@@ -268,6 +272,7 @@ export class Job {
   private kill(): void {
     const pid = this.child?.pid;
     if (!pid || this.finished) return;
+    if (WINDOWS) { spawnSync('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true }); return; }
     try { process.kill(-pid, 'SIGTERM'); } catch { /* already gone */ }
     setTimeout(() => { try { process.kill(-pid, 'SIGKILL'); } catch { /* gone */ } }, 5000).unref();
   }

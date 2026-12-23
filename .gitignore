@@ -5,3 +5,8 @@ playwright-report
 __pycache__
 machines/_drafts/
 .gen-logs/
+tmp
+# filled by npm run desktop:* (scripts/build-desktop.ts)
+desktop/frontend/
+desktop/resources/
+desktop/.build/

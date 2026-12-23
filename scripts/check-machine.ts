@@ -56,7 +56,8 @@ export function checkMachine(id: string, opts: CheckOptions = {}): { ok: boolean
   return { ok: true, lines: [...lines, 'valid, 0 warnings', ...images.map((f) => `preview: ${f}`)] };
 }
 
-if (process.argv[1]?.endsWith('check-machine.ts')) {
+// .mjs: the bundled copy in the desktop app's workspace
+if (/check-machine\.(ts|mjs)$/.test(process.argv[1] ?? '')) {
   const args = process.argv.slice(2);
   const at = args.indexOf('--preview');
   const id = args.find((a, i) => !a.startsWith('--') && (at < 0 || i !== at + 1));

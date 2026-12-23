@@ -1,21 +1,11 @@
 /**
- * "Generate machine" dialog. Dev server only: controls.ts imports this behind import.meta.env.DEV,
- * and the API it calls (/__generate, scripts/generate/vite-plugin.ts) exists only under `npm run dev`.
- * Wire types mirror GenEvent in scripts/generate/runner.ts.
+ * "Generate machine" dialog. Dev server and desktop app only: controls.ts imports this behind a
+ * build-time check. Both reach the generator through platform/generate.ts.
  */
 import type { Machine } from '../../machine/types';
+import { generateApi as api, type GenEvent, type JobInfo, type Status } from '../../platform/generate';
+import { readMachine } from '../../platform/machines';
 
-type Issue = { severity: 'error' | 'warning'; code: string; message: string };
-type GenEvent =
-  | { type: 'start'; jobId: string; id: string }
-  | { type: 'step'; label: string }
-  | { type: 'text'; text: string }
-  | { type: 'log'; text: string }
-  | { type: 'result'; text: string; costUsd?: number; isError: boolean; stats?: { durationMs?: number } }
-  | { type: 'done'; status: 'ok' | 'invalid' | 'failed' | 'cancelled' | 'timeout'; issues: Issue[]; files: string[]; exitCode: number | null; message: string };
-
-const API = '/__generate';
-const HEADERS = { 'X-Eclate': '1' };
 const EXTS = '.pdf,.png,.jpg,.jpeg,.webp,.md,.txt';
 const isSource = (f: File) => EXTS.split(',').some((x) => f.name.toLowerCase().endsWith(x));
 export const slugify = (s: string) => s.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
@@ -104,9 +94,9 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 /** Fills `into` with the parts of the machine just generated, and titles the sheet with its name. */
 async function listParts(id: string, into: HTMLElement, title: HTMLElement): Promise<boolean> {
   try {
-    const res = await fetch(`${import.meta.env.BASE_URL}${encodeURIComponent(id)}/machine.json`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const m = (await res.json()) as Machine;
+    const source = await readMachine(id);
+    if (source.modelUrl) URL.revokeObjectURL(source.modelUrl); // only the data is listed
+    const m = source.data as Machine;
     const rows = m.parts.map((p, i) => [String(i + 1), p.name, p.group ?? '–']);
     const questions = m.challenges.filter((c) => c.kind !== 'symptom-suspects').length; // the quiz ignores those
     into.replaceChildren(
@@ -126,23 +116,6 @@ async function toBase64(f: File): Promise<string> {
   let bin = '';
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(bin);
-}
-
-/** Reads an SSE response body and calls `on` for each event. */
-async function readEvents(res: Response, on: (e: GenEvent) => void): Promise<void> {
-  const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
-  let buf = '';
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) return;
-    buf += value;
-    let i: number;
-    while ((i = buf.indexOf('\n\n')) >= 0) {
-      const chunk = buf.slice(0, i);
-      buf = buf.slice(i + 2);
-      if (chunk.startsWith('data: ')) on(JSON.parse(chunk.slice(6)));
-    }
-  }
 }
 
 // Per-tab memory (sessionStorage survives a reload, not a new tab): which job this tab is watching,
@@ -228,11 +201,8 @@ export function mountGenerate(controls: HTMLElement): void {
           id: id.value.trim(), variant: variant.value.trim() || undefined, url: url.value.trim() || undefined,
           files: await Promise.all([...(files.files ?? [])].map(async (f) => ({ name: f.name, dataBase64: await toBase64(f) }))),
         };
-        const res = await fetch(`${API}/jobs`, { method: 'POST', headers: { ...HEADERS, 'content-type': 'application/json' }, body: JSON.stringify(body) });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
+        jobId = await api.start(body);
         machineId = body.id;
-        jobId = data.jobId;
         markWatched(jobId);
         showRun();
       } catch (e) {
@@ -274,7 +244,7 @@ export function mountGenerate(controls: HTMLElement): void {
     const cancel = el('button', { type: 'button' }, 'Cancel');
     const hide = el('button', { type: 'button' }, 'Hide');
     hide.onclick = () => dlg.close();
-    cancel.onclick = () => { cancel.disabled = true; void fetch(`${API}/jobs/${jobId}/cancel`, { method: 'POST', headers: HEADERS }); };
+    cancel.onclick = () => { cancel.disabled = true; void api.cancel(jobId).catch(() => { cancel.disabled = false; }); };
     const actions = el('div', { className: 'foot' }, hide, cancel);
     dlg.append(el('div', { className: 'sheet' }, el('div', { className: 'hd' }, title, time), status, body, actions));
 
@@ -326,7 +296,7 @@ export function mountGenerate(controls: HTMLElement): void {
       actions.replaceChildren(again, close);
       let primary: HTMLElement = close;
       if (ok) {
-        const open = el('a', { className: 'primary', href: `/?machine=${encodeURIComponent(machineId)}` }, 'Open machine');
+        const open = el('a', { className: 'primary', href: `?machine=${encodeURIComponent(machineId)}` }, 'Open machine');
         open.onclick = () => markSeen(jobId);
         actions.append(open);
         primary = open;
@@ -337,8 +307,7 @@ export function mountGenerate(controls: HTMLElement): void {
 
     void (async () => {
       try {
-        const res = await fetch(`${API}/jobs/${jobId}/events`, { headers: HEADERS });
-        await readEvents(res, (e) => {
+        await api.events(jobId, (e) => {
           if (e.type === 'step') addStep(e.label);
           else if (e.type === 'result') {
             report = e.text;
@@ -347,12 +316,11 @@ export function mountGenerate(controls: HTMLElement): void {
           } else if (e.type === 'done') finish(e);
         });
       } catch (e) {
-        if (running) finish({ type: 'done', status: 'failed', issues: [], files: [], exitCode: null, message: `Lost connection to the dev server: ${(e as Error).message}` });
+        if (running) finish({ type: 'done', status: 'failed', issues: [], files: [], exitCode: null, message: `Lost connection to the generator: ${(e as Error).message}` });
       }
     })();
   }
 
-  type JobInfo = { jobId: string; id: string; startedAt: number; finished: boolean };
   const attach = (j: JobInfo) => { jobId = j.jobId; machineId = j.id; markWatched(j.jobId); showRun(j.startedAt); };
   /** Worth reattaching: still running, or finished while this tab was watching and not yet acknowledged. */
   const pending = (j: JobInfo | null | undefined): j is JobInfo => !!j && (!j.finished || (isWatched(j.jobId) && !isSeen(j.jobId)));
@@ -361,11 +329,11 @@ export function mountGenerate(controls: HTMLElement): void {
   // Running: just pulse the button. Finished while this tab watched it and unseen: open the dialog so the result is not missed.
   void (async () => {
     try {
-      const s = await (await fetch(`${API}/status`, { headers: HEADERS })).json();
+      const s = await api.status();
       if (running || dlg.firstChild || !pending(s.job)) return;
       attach(s.job);
       if (s.job.finished) dlg.showModal();
-    } catch { /* API not available: leave the button as is */ }
+    } catch { /* generator not available: leave the button as is */ }
   })();
 
   /** Opens the dialog, optionally with files dropped on the page. A running job takes precedence over them. */
@@ -378,15 +346,13 @@ export function mountGenerate(controls: HTMLElement): void {
       if (dlg.firstChild) { markSeen(jobId); dlg.replaceChildren(); }
     }
     let problem: string | undefined;
-    let job: JobInfo | null | undefined;
+    let job: Status['job'] | undefined;
     try {
-      const res = await fetch(`${API}/status`, { headers: HEADERS });
-      const s = await res.json();
+      const s = await api.status();
       job = s.job;
-      if (!res.ok) problem = s.error ?? `HTTP ${res.status}`;
-      else if (!s.ok) problem = s.problems.join('. ');
+      if (!s.ok) problem = s.problems.join('. ');
       else if (s.busy) problem = 'Another generation is already running.';
-    } catch (e) { problem = `Generate API not reachable: ${(e as Error).message}`; }
+    } catch (e) { problem = `Generator not reachable: ${(e as Error).message}`; }
     if (dlg.firstChild) return;
     if (pending(job) && (!job.finished || !dropped.length)) return attach(job);
     if (job && dropped.length) markSeen(job.jobId);

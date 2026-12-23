@@ -7,18 +7,12 @@
  * It spawns a process that can write files, so every request must come from this dev server's own page.
  */
 import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from 'node:http';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import type { Plugin } from 'vite';
-import { activeJob, lastJob, preflight, safeFileName, startJob, validateId, validateUrl, validateVariant, type Job, type Source } from './runner.js';
+import { activeJob, lastJob, preflight, startJob, type Job } from './runner.js';
+import { dropDir, MAX_BYTES, stageRequest } from './stage.js';
 
-export const MAX_FILES = 10;
 export const MAX_JOBS_KEPT = 5;
-export const MAX_BYTES = 50 * 1024 * 1024;
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
-
-const dropDir = (dir: string) => rmSync(dir, { recursive: true, force: true });
 
 /** Returns a rejection reason, or undefined if the request may proceed. */
 export function guardRequest(headers: IncomingHttpHeaders): string | undefined {
@@ -54,39 +48,6 @@ function readBody(req: IncomingMessage, limit: number): Promise<string> {
     req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     req.on('error', reject);
   });
-}
-
-/** Validates a POST /jobs body, writes uploads to a scratch dir and returns the job request. */
-export function stageRequest(body: any): { id: string; variant?: string; sources: Source[]; scratchDir: string } {
-  const id = validateId(body?.id);
-  const variant = validateVariant(body?.variant);
-  const files: any[] = Array.isArray(body?.files) ? body.files : [];
-  if (files.length > MAX_FILES) throw new Error(`at most ${MAX_FILES} files`);
-  const sources: Source[] = [];
-  const scratchDir = mkdtempSync(join(tmpdir(), 'eclate-gen-'));
-  try {
-    let total = 0;
-    const used = new Set<string>();
-    for (const f of files) {
-      const base = safeFileName(f?.name);
-      let name = base;
-      for (let k = 2; used.has(name); k++) name = `${k}_${base}`;
-      used.add(name);
-      if (typeof f?.dataBase64 !== 'string') throw new Error(`file ${name}: missing data`);
-      const data = Buffer.from(f.dataBase64, 'base64');
-      total += data.length;
-      if (total > MAX_BYTES) throw new Error('uploads exceed 50 MB');
-      const path = join(scratchDir, name);
-      writeFileSync(path, data);
-      sources.push({ kind: 'file', path });
-    }
-    if (body?.url) sources.push({ kind: 'url', url: validateUrl(body.url) });
-    if (!sources.length) throw new Error('give at least one file or a URL');
-  } catch (e) {
-    dropDir(scratchDir);
-    throw e;
-  }
-  return { id, variant, sources, scratchDir };
 }
 
 export function generatePlugin(): Plugin {

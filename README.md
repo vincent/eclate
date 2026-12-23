@@ -22,7 +22,7 @@ In the clip above, one figure from a diesel engine handbook becomes a piston and
 2. **Claude builds it.** It writes a Blender script for the model, describes each part, maps the connections and writes the quiz. The result is validated before you open it.
 3. **Explore it.** The new machine joins the others in the machine selector.
 
-Generation runs on the dev server only. It uses your local [Claude Code](https://claude.com/claude-code) CLI and Blender (plus `pdftoppm` for PDFs), takes minutes and spends API credit. It runs code written after reading your source, so **only use sources you trust**. Details in [docs/authoring.md](docs/authoring.md#generating-from-a-source).
+Generation runs on the dev server or in the [desktop app](#desktop-app), not on the web. It uses your local [Claude Code](https://claude.com/claude-code) CLI and Blender (plus `pdftoppm` for PDFs), takes minutes and spends API credit. It runs code written after reading your source, so **only use sources you trust**. Details in [docs/authoring.md](docs/authoring.md#generating-from-a-source).
 
 ## Learn how it works
 
@@ -45,6 +45,21 @@ npm run dev
 ```
 
 Open the URL Vite prints. Add `?machine=<id>` to go straight to one machine.
+
+## Desktop app
+
+The same viewer and quiz in a window, with generation, built with [tinyjs](https://tinyjs.app/). It is meant for developers: to generate, the computer needs [Node.js](https://nodejs.org), a logged-in [Claude Code](https://claude.com/claude-code) CLI and Blender (on Windows, the native `claude.exe` and probably Git for Windows). Generated machines stay in the app's data folder, for example `~/.local/share/dev.eclate.app/files/workspace/` on Linux.
+
+To build it, install the tinyjs CLI (tested: 0.83.2), then:
+
+```sh
+npm run desktop:dev     # run it
+npm run desktop:build   # desktop/dist/
+```
+
+Each OS is built on that OS (the `desktop` workflow does all three, unsigned). Tested on Linux only; macOS and Windows builds are untested. Needs macOS 15+, or Linux with glibc 2.35+, WebKitGTK 4.1 and Ayatana AppIndicator, or Windows with WebView2.
+
+If a tool is not found, give its path in `config.json` in the app's data folder (`~/.local/share/dev.eclate.app/` on Linux): `{ "node": "/path/to/node", "claude": "/path/to/claude", "blender": "/path/to/blender" }`.
 
 ## Machines included
 

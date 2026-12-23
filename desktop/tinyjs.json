@@ -1,0 +1,10 @@
+{
+  "$schema": "https://tinyjs.app/schema/tinyjs.schema.json",
+  "name": "eclate",
+  "title": "Éclaté",
+  "id": "dev.eclate.app",
+  "version": "0.1.0",
+  "size": "1280x800",
+  "pageOrigin": "app",
+  "frontend": { "dir": "frontend" }
+}

@@ -4,7 +4,8 @@ import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { generatePlugin, guardRequest, isLocalBind, stageRequest, MAX_FILES } from '../../scripts/generate/vite-plugin';
+import { MAX_FILES, stageRequest } from '../../scripts/generate/stage';
+import { generatePlugin, guardRequest, isLocalBind } from '../../scripts/generate/vite-plugin';
 
 const REPO = resolve(__dirname, '../..');
 const H = { 'x-eclate': '1', host: 'localhost:5173' };

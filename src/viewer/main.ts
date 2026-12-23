@@ -1,4 +1,5 @@
 import { machines } from 'virtual:machines';
+import { readMachine, watchMachines } from '../platform/machines';
 import { validateMachine } from '../machine/validate';
 import type { Machine } from '../machine/types';
 import { loadModel, type LoadedModel } from './loadModel';
@@ -27,13 +28,16 @@ function clearError(): void { $('error').style.display = 'none'; }
 
 interface Loaded { machine: Machine; model: LoadedModel }
 async function load(id: string): Promise<Loaded> {
-  const base = new URL(`${id}/`, new URL(import.meta.env.BASE_URL, location.href)).href;
-  const res = await fetch(base + 'machine.json');
-  if (!res.ok) throw new Error(`Cannot load machine "${id}" (${res.status})`);
-  const machine = (await res.json()) as Machine;
-  const errs = validateMachine(machine).filter((i) => i.severity === 'error');
-  if (errs.length) throw new Error('Invalid machine data:\n' + errs.map((i) => `${i.code}: ${i.message}`).join('\n'));
-  return { machine, model: await loadModel(machine, base) };
+  const { data, base, modelUrl } = await readMachine(id);
+  try {
+    const machine = data as Machine;
+    const errs = validateMachine(machine).filter((i) => i.severity === 'error');
+    if (errs.length) throw new Error('Invalid machine data:\n' + errs.map((i) => `${i.code}: ${i.message}`).join('\n'));
+    if (modelUrl) machine.model = modelUrl;
+    return { machine, model: await loadModel(machine, base) };
+  } finally {
+    if (modelUrl) URL.revokeObjectURL(modelUrl);
+  }
 }
 
 interface Mounted { id: string; viewer: Viewer; quiz: QuizUI }
@@ -110,6 +114,9 @@ async function show(id: string, push: boolean): Promise<void> {
 const idFromUrl = () => new URLSearchParams(location.search).get('machine') ?? DEFAULT_ID;
 window.addEventListener('popstate', () => { void show(idFromUrl(), false); });
 void show(idFromUrl(), false);
+
+// desktop app: machines generated on this computer join the built-in ones
+watchMachines((all) => { list = all; sheets.setList(list); });
 
 // dev server: a machine generated while the page is open shows up in the selector
 import.meta.hot?.accept('virtual:machines', (mod) => {

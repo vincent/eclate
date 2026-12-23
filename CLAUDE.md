@@ -8,6 +8,7 @@ Educational web game: explode a 3D machine, learn each part, take quizzes. Stati
 - `npm run validate:strict`: machine data, warnings fail.
 - `npm run gen:types`: regenerate types after a schema change.
 - `npm run build`.
+- `npm run desktop:dev` / `desktop:build`: desktop app with generation (needs the tinyjs CLI, or `TINYJS=<path>`). `desktop:assets` only fills `desktop/frontend` and `desktop/resources`.
 - `npm run generate -- <file|url>... --id <id>`: generate a machine with the local `claude` CLI and the `new-machine` skill. Same thing from the dev-server UI ("Generate machine" button, dev only). See `docs/authoring.md`.
 - `npm run check-machine -- <id>`: build `scripts/build-<id>.py`, solve explode, validate that machine, render previews. The `new-machine` skill inlines the `bpy_common` helpers and a sample `machine.json` (checked by `tests/skill-reference.test.ts`).
 - `npm run solve-explode -- machines/<id>/machine.json [--dry-run]`: computes `explode` from each part's optional `assembly` (axis, order, parent) and the model's boxes. Rewrites the file.
@@ -24,7 +25,9 @@ CI (`.github/workflows/ci.yml`) runs: gen:types with no diff, typecheck, validat
 - `src/machine/explode-solver.ts`: pure AABB explode solver (`assembly` -> `explode`).
 - `scripts/generate-json/`: the `generate:json` pipeline (prompt, sandbox, geometry lib). Never imported by `src/`.
 - `scripts/`: validate, scaffold, and Blender `build-*.py` model generators (shared helpers in `bpy_common.py`).
-- `scripts/generate/`: runner, dev-server plugin and CLI that drive `claude` + the `new-machine` skill. The UI is `src/viewer/ui/generate.ts`, loaded only when `import.meta.env.DEV`.
+- `scripts/generate/`: runner, dev-server plugin and CLI that drive `claude` + the `new-machine` skill. The UI is `src/viewer/ui/generate.ts`, loaded only in dev and in the desktop build.
+- `desktop/`: tinyjs app. Its backend runs on txiki.js (no `node:*`), so it only relays to `scripts/generate/host.ts`, bundled and run under node. `scripts/build-desktop.ts` assembles it.
+- `src/platform/`: what differs between web and desktop (where machines come from, how to reach the generator), switched on `import.meta.env.MODE === 'desktop'`.
 - `tests/` unit tests, `e2e/` browser tests.
 
 ## Rules
