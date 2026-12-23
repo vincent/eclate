@@ -50,6 +50,8 @@ Open the URL Vite prints. Add `?machine=<id>` to go straight to one machine.
 
 The same viewer and quiz in a window, with generation, built with [tinyjs](https://tinyjs.app/). It is meant for developers: to generate, the computer needs [Node.js](https://nodejs.org), a logged-in [Claude Code](https://claude.com/claude-code) CLI and Blender (on Windows, the native `claude.exe` and probably Git for Windows). Generated machines stay in the app's data folder, for example `~/.local/share/dev.eclate.app/files/workspace/` on Linux.
 
+**[Download the nightly build](https://github.com/vincent/eclate/releases/tag/nightly)** (install notes on that page).
+
 To build it, install the tinyjs CLI (tested: 0.83.2), then:
 
 ```sh
@@ -57,7 +59,7 @@ npm run desktop:dev     # run it
 npm run desktop:build   # desktop/dist/
 ```
 
-Each OS is built on that OS (the `desktop` workflow does all three, unsigned). Tested on Linux only; macOS and Windows builds are untested. Needs macOS 15+, or Linux with glibc 2.35+, WebKitGTK 4.1 and Ayatana AppIndicator, or Windows with WebView2.
+Each OS is built on that OS (the `desktop` workflow does all three, unsigned; every push to `main` that passes CI replaces the `nightly` release). Tested on Linux only; macOS and Windows builds are untested. Needs macOS 15+, or Linux with glibc 2.35+, WebKitGTK 4.1 and Ayatana AppIndicator, or Windows with WebView2.
 
 If a tool is not found, give its path in `config.json` in the app's data folder (`~/.local/share/dev.eclate.app/` on Linux): `{ "node": "/path/to/node", "claude": "/path/to/claude", "blender": "/path/to/blender" }`.
 

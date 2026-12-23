@@ -14,7 +14,7 @@ Educational web game: explode a 3D machine, learn each part, take quizzes. Stati
 - `npm run solve-explode -- machines/<id>/machine.json [--dry-run]`: computes `explode` from each part's optional `assembly` (axis, order, parent) and the model's boxes. Rewrites the file.
 - `npm run generate:json -- <doc> --id <id>`: lighter generator (one text-only `claude -p` per attempt, schematic primitive model, retries on validator errors, failures go to `machines/_drafts/<id>/`). Dev only; see `docs/authoring.md`.
 
-CI (`.github/workflows/ci.yml`) runs: gen:types with no diff, typecheck, validate:strict, test. It does not run e2e.
+CI (`.github/workflows/ci.yml`) runs: gen:types with no diff, typecheck, validate:strict, test. It does not run e2e. On `main` it then calls `desktop.yml`, which builds the desktop app on three OSes and replaces the `nightly` pre-release (notes: `desktop/RELEASE_NOTES.md`).
 
 ## Layout
 - `machines/<id>/`: `model.glb` + `machine.json`. This folder is Vite's `publicDir`.

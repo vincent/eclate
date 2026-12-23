@@ -1,12 +1,18 @@
-# Builds the desktop app on each OS (tinyjs cannot cross-compile). Unsigned; run by hand.
+# Builds the desktop app on each OS (tinyjs cannot cross-compile) and, from main, replaces the
+# "nightly" pre-release with those builds. Unsigned. Called by ci.yml once checks pass, or run by hand.
 name: desktop
-on: workflow_dispatch
+on: [workflow_call, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, macos-15, windows-latest] # ubuntu-22.04: oldest glibc tinyjs supports
+        include: # archive names are the download links: keep them stable
+          - { os: ubuntu-22.04, archive: eclate-linux-x86_64.tar.gz } # oldest glibc tinyjs supports
+          - { os: macos-15, archive: eclate-macos-arm64.zip }
+          - { os: windows-latest, archive: eclate-windows-x86_64.zip }
     runs-on: ${{ matrix.os }}
     env:
       TINYJS_VERSION: v0.83.2 # also pinned in scripts/build-desktop.ts
@@ -29,9 +35,38 @@ jobs:
           irm https://tinyjs.app/install.ps1 | iex
           "TINYJS=$env:LOCALAPPDATA\tinyjs\tinyjs.cmd" >> $env:GITHUB_ENV
       - run: npm run desktop:build
-      - if: runner.os != 'Windows'
-        run: tar -czf eclate-desktop.tar.gz -C desktop/dist . # keeps the executable bits
+      # each archive holds one top folder; tar and ditto keep the executable bits
+      - if: runner.os == 'Linux'
+        run: mv desktop/dist eclate && tar -czf ${{ matrix.archive }} eclate
+      - if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent desktop/dist/*.app ${{ matrix.archive }}
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Move-Item desktop/dist eclate
+          Compress-Archive -Path eclate -DestinationPath ${{ matrix.archive }}
       - uses: actions/upload-artifact@v4
         with:
-          name: eclate-desktop-${{ runner.os }}
-          path: ${{ runner.os == 'Windows' && 'desktop/dist' || 'eclate-desktop.tar.gz' }}
+          name: ${{ matrix.archive }}
+          path: ${{ matrix.archive }}
+
+  release:
+    needs: build # all three OSes, or the previous nightly stays
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: nightly-release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: release, merge-multiple: true }
+      - name: Replace the nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd release && sha256sum * > SHA256SUMS)
+          gh release delete nightly --cleanup-tag --yes || true
+          gh release create nightly release/* --prerelease --target "$GITHUB_SHA" \
+            --title "Nightly ${GITHUB_SHA::7}" --notes-file desktop/RELEASE_NOTES.md

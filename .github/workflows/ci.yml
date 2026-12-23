@@ -32,3 +32,10 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  desktop:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/desktop.yml

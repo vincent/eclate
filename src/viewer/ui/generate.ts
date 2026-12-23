@@ -5,9 +5,10 @@
 import type { Machine } from '../../machine/types';
 import { generateApi as api, type GenEvent, type JobInfo, type Status } from '../../platform/generate';
 import { readMachine } from '../../platform/machines';
+import { DESKTOP, onNativeDrop } from '../../platform/tiny';
 
 const EXTS = '.pdf,.png,.jpg,.jpeg,.webp,.md,.txt';
-const isSource = (f: File) => EXTS.split(',').some((x) => f.name.toLowerCase().endsWith(x));
+const isSource = (name: string) => EXTS.split(',').some((x) => name.toLowerCase().endsWith(x));
 export const slugify = (s: string) => s.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 
 // Laid out as a parts list: a fixed head and foot, ruled rows between them.
@@ -218,15 +219,20 @@ export function mountGenerate(controls: HTMLElement): void {
   /** Puts dropped files in the open form's file input, as if the user had picked them. */
   function select(dropped: File[]): void {
     const input = dlg.querySelector<HTMLInputElement>('input[type=file]')!;
-    const ok = dropped.filter(isSource);
+    const ok = dropped.filter((f) => isSource(f.name));
     const dt = new DataTransfer();
     for (const f of ok) dt.items.add(f);
     input.files = dt.files;
     input.dispatchEvent(new Event('change')); // suggests the id
-    const skipped = dropped.filter((f) => !isSource(f)).map((f) => f.name);
-    if (!skipped.length) return;
-    const warn = dlg.querySelector<HTMLElement>('.warn')!;
-    warn.textContent = [warn.textContent, `Ignored (unsupported type): ${skipped.join(', ')}`].filter(Boolean).join(' · ');
+    const skipped = dropped.filter((f) => !isSource(f.name)).map((f) => f.name);
+    if (skipped.length) warnForm(`Ignored (unsupported type): ${skipped.join(', ')}`);
+  }
+
+  /** Adds a line to the open form's warning. */
+  function warnForm(line: string): void {
+    const warn = dlg.querySelector<HTMLElement>('form .warn');
+    if (!warn) return;
+    warn.textContent = [warn.textContent, line].filter(Boolean).join(' · ');
     warn.hidden = false;
   }
 
@@ -366,8 +372,16 @@ export function mountGenerate(controls: HTMLElement): void {
   const overlay = el('div', { id: 'gen-drop', popover: 'manual' }, el('div', {}, el('p', {}, dropTitle, el('small', {}, types))));
   document.body.append(overlay);
 
+  /** Files dropped on the page. */
+  async function receive(dropped: File[], unreadable: string[] = []): Promise<void> {
+    overlay.togglePopover(false); // Windows shows none: no drag events reach the page there
+    if (dropped.some((f) => isSource(f.name)) || unreadable.length) await open(dropped);
+    if (unreadable.length) warnForm(`Could not read: ${unreadable.join(', ')}`);
+  }
+
   // File drops anywhere on the page. dragover and drop cancel the default, or the browser would navigate to the file.
-  const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
+  // The desktop webview may only announce a file as a URI list, and its drop event carries none: see onNativeDrop.
+  const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.some((t) => t === 'Files' || (DESKTOP && t === 'text/uri-list'));
   window.addEventListener('dragover', (e) => {
     if (!hasFiles(e)) return;
     e.preventDefault();
@@ -380,7 +394,7 @@ export function mountGenerate(controls: HTMLElement): void {
     if (!hasFiles(e)) return;
     e.preventDefault();
     overlay.hidePopover();
-    const dropped = [...e.dataTransfer!.files];
-    if (dropped.some(isSource)) void open(dropped);
+    if (!DESKTOP) void receive([...e.dataTransfer!.files]);
   });
+  if (DESKTOP) onNativeDrop(isSource, (files, unreadable) => void receive(files, unreadable));
 }
