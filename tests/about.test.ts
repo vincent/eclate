@@ -65,9 +65,36 @@ describe('project page', () => {
     esc();
     expect(quiz).toHaveBeenCalledTimes(1);
     link.click();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true, cancelable: true }));
     esc();
     expect(quiz).toHaveBeenCalledTimes(1);
     document.removeEventListener('keydown', quiz);
+  });
+
+  it('leaves Esc to an open modal dialog', () => {
+    const { root, link } = setup();
+    link.click();
+    const dlg = document.createElement('dialog');
+    dlg.setAttribute('open', '');
+    document.body.append(dlg);
+    const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    dlg.dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(false);
+    expect(root.hidden).toBe(false);
+  });
+
+  it('keeps the title inert and focus pending until the intro ends', async () => {
+    document.body.className = 'intro';
+    document.body.innerHTML = '<div id="app"></div><section id="about"></section><h1 id="brand"><a href="#about">x</a></h1>';
+    history.replaceState(null, '', '/?machine=a#about');
+    const link = document.querySelector<HTMLAnchorElement>('#brand a')!;
+    mountAbout(document.getElementById('about')!, {});
+    expect(link.hasAttribute('inert')).toBe(true);
+    expect(document.activeElement?.id).not.toBe('about-title');
+    document.body.classList.remove('intro');
+    await new Promise((r) => setTimeout(r, 0)); // MutationObserver callbacks run as microtasks
+    expect(link.hasAttribute('inert')).toBe(false);
+    expect(document.activeElement?.id).toBe('about-title');
   });
 
   it('lets a modified click open the link normally', () => {

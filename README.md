@@ -74,6 +74,8 @@ If a tool is not found, give its path in `config.json` in the app's data folder 
 | Three-phase magnetic controller | `mag-control` | 13 |
 | Molded case circuit breaker | `circuit-breaker` | 12 |
 | Washing machine drain pump | `drain-pump` | 9 |
+| Three-phase induction motor | `induction-motor` | 13 |
+| Top-load washing machine (WT7200) | `wt7200` | 13 |
 
 ## For developers
 

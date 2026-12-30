@@ -20,7 +20,7 @@ const BODY: Record<(typeof SECTIONS)[number]['id'], string> = {
   summary: `
     <p class="lead">Turn a service manual into a 3D machine you can take apart, study and quiz yourself on.</p>
     <p>Éclaté is an educational game for vocational students and curious adults. Drag one slider from assembled to fully exploded, pick any part to read what it is, how it works and what it connects to, then quiz yourself: identify parts, match them to their job, find what they connect to. Parts you miss come back sooner, and progress stays in your browser.</p>
-    <p>A machine is plain data: a <code>model.glb</code> and a <code>machine.json</code> (parts, connections, questions). The engine knows nothing about any particular machine, and Claude can write new ones from a PDF, an image or a web page. Seven machines are included, from a diesel generator to a drain pump.</p>
+    <p>A machine is plain data: a <code>model.glb</code> and a <code>machine.json</code> (parts, connections, questions). The engine knows nothing about any particular machine, and Claude can write new ones from a PDF, an image or a web page. Nine machines are included, from a diesel generator to a washing machine.</p>
     <p>It is a static site written in TypeScript with three.js and Vite, also packaged as a desktop app.</p>
     <p>${ext(REPO, 'Source on GitHub')}</p>`,
   install: `
@@ -110,7 +110,9 @@ export function mountAbout(root: HTMLElement, opts: AboutOptions = {}): About {
   const secs = [...root.querySelectorAll<HTMLElement>('.a-sec')];
   const reduced = (): boolean => !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const isHash = (): boolean => win.location.hash === '#about';
+  const intro = (): boolean => doc.body.classList.contains('intro');
   let shown = false;
+  let focusPending = false;
 
   // the section at the top of the scroll area, or the last one once scrolled to the end
   const spy = (): void => {
@@ -129,6 +131,14 @@ export function mountAbout(root: HTMLElement, opts: AboutOptions = {}): About {
     };
   });
 
+  // While the title holds the page alone, the page is invisible: the link stays inert and focus waits.
+  const syncIntro = (): void => {
+    link?.toggleAttribute('inert', intro());
+    if (!intro() && focusPending && shown) { focusPending = false; root.querySelector<HTMLElement>('#about-title')!.focus(); }
+  };
+  new MutationObserver(syncIntro).observe(doc.body, { attributes: true, attributeFilter: ['class'] });
+  syncIntro();
+
   const apply = (): void => {
     const want = isHash();
     if (want === shown) return;
@@ -137,7 +147,8 @@ export function mountAbout(root: HTMLElement, opts: AboutOptions = {}): About {
     doc.body.classList.toggle('about', want);
     if (app) { app.toggleAttribute('inert', want); if (want) app.setAttribute('aria-hidden', 'true'); else app.removeAttribute('aria-hidden'); }
     link?.setAttribute('aria-expanded', String(want));
-    if (want) { main.scrollTop = 0; spy(); root.querySelector<HTMLElement>('#about-title')!.focus(); }
+    focusPending = want && intro();
+    if (want) { main.scrollTop = 0; spy(); if (!focusPending) root.querySelector<HTMLElement>('#about-title')!.focus(); }
     else link?.focus();
   };
   const go = (hash: boolean): void => {
@@ -148,11 +159,12 @@ export function mountAbout(root: HTMLElement, opts: AboutOptions = {}): About {
 
   win.addEventListener('popstate', apply);
   win.addEventListener('hashchange', apply);
-  // capture phase, so the quiz's own Escape (skip question) does not also fire
+  // Capture phase: while the page is open the quiz underneath (a document listener: Escape skips,
+  // digits answer) must get no key. An open modal dialog (the generate dialog) keeps its keys and its own Escape.
   win.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !shown) return;
-    e.preventDefault(); e.stopPropagation();
-    go(false);
+    if (!shown || doc.querySelector('dialog[open]')) return;
+    e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); go(false); }
   }, true);
   root.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => go(false);
   if (link) {

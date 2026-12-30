@@ -45,7 +45,7 @@ body.intro #brand { top: 50%; left: 50%; translate: -50% -50%; font-size: clamp(
 @keyframes brand-in { from { opacity: 0; } }
 #app, #sheet { transition: opacity 0.6s ease, visibility 0.6s; }
 body.intro :is(#app, #sheet, #about) { visibility: hidden; opacity: 0; }
-body.about #app { visibility: hidden; }
+body.about #app { visibility: hidden; transition: none; } /* at once: the page is see-through */
 @media (prefers-reduced-motion: reduce) { #brand, #app, #sheet { transition: none; } body.intro #brand { animation: none; } }
 
 /* sheet frame: outer border, zone ticks, centring marks. The inner border is #app. */
