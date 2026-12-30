@@ -20,7 +20,7 @@ CI (`.github/workflows/ci.yml`) runs: gen:types with no diff, typecheck, validat
 - `machines/<id>/`: `model.glb` + `machine.json`. This folder is Vite's `publicDir`.
 - `schema/machine.schema.json`: source of truth for machine data.
 - `src/machine/`: types, validation, glb reader.
-- `src/viewer/`: three.js scene, explode, selection, connections. `main.ts` swaps machines in place (machine selector, `ui/sheets.ts`); the list comes from the `virtual:machines` module (`scripts/machines-index.ts`), built from `machines/*/` that hold `machine.json` + `model.glb` (`_`-prefixed folders ignored).
+- `src/viewer/`: three.js scene, explode, selection, connections. `main.ts` swaps machines in place (machine selector, `ui/sheets.ts`); the project page opened by the title is `ui/about.ts` (text restates README and `docs/authoring.md`); the list comes from the `virtual:machines` module (`scripts/machines-index.ts`), built from `machines/*/` that hold `machine.json` + `model.glb` (`_`-prefixed folders ignored).
 - `src/quiz/`: questions, session, spaced repetition, storage. Reaches the viewer only through `ViewerPort` (`src/quiz/ports.ts`).
 - `src/machine/explode-solver.ts`: pure AABB explode solver (`assembly` -> `explode`).
 - `scripts/generate-json/`: the `generate:json` pipeline (prompt, sandbox, geometry lib). Never imported by `src/`.

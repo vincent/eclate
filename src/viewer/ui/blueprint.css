@@ -34,14 +34,18 @@ input[type=range]:focus-visible { outline-offset: 1px; }
 
 /* app name: alone and centred while loading (body.intro), then in the stage's top-left corner */
 #brand {
-  position: fixed; top: calc(var(--m) + 12px); left: calc(var(--m) + 18px); margin: 0; pointer-events: none; z-index: 1;
+  position: fixed; top: calc(var(--m) + 12px); left: calc(var(--m) + 18px); margin: 0; pointer-events: none; z-index: 3;
   font-size: 28px; font-weight: 600; line-height: 1.2; text-transform: uppercase; white-space: nowrap;
   transition: top 0.6s ease, left 0.6s ease, translate 0.6s ease, font-size 0.6s ease;
 }
+#brand a { color: inherit; text-decoration: none; pointer-events: auto; cursor: pointer; }
+#brand a:hover, #brand a:focus-visible { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+body.intro #brand a { pointer-events: none; }
 body.intro #brand { top: 50%; left: 50%; translate: -50% -50%; font-size: clamp(48px, 12vw, 128px); animation: brand-in 0.5s ease both; }
 @keyframes brand-in { from { opacity: 0; } }
 #app, #sheet { transition: opacity 0.6s ease, visibility 0.6s; }
-body.intro :is(#app, #sheet) { visibility: hidden; opacity: 0; }
+body.intro :is(#app, #sheet, #about) { visibility: hidden; opacity: 0; }
+body.about #app { visibility: hidden; transition: none; } /* at once: the page is see-through */
 @media (prefers-reduced-motion: reduce) { #brand, #app, #sheet { transition: none; } body.intro #brand { animation: none; } }
 
 /* sheet frame: outer border, zone ticks, centring marks. The inner border is #app. */
@@ -160,6 +164,65 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .ruler input::-webkit-slider-thumb { appearance: none; width: 11px; height: 22px; border: 1px solid var(--ink); background: var(--paper); }
 .ruler input::-moz-range-thumb { width: 9px; height: 20px; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); }
 .scale { display: flex; justify-content: space-between; font-size: 12px; line-height: 1; color: var(--ink-soft); }
+
+/* project page: opened by the title, over the app */
+#about {
+  position: fixed; inset: var(--m); z-index: 2; border: 1px solid var(--ink);
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(252px, 26vw, 340px); grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'head toc' 'main toc' 'main card' 'nota nota';
+}
+#about .a-head { grid-area: head; padding: 58px 24px 12px 18px; }
+#about .a-head h2 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; outline: none; }
+#about .a-main { grid-area: main; position: relative; min-height: 0; overflow: auto; padding: 0 24px 32px 18px; border-top: 1px solid var(--rule); scrollbar-width: thin; }
+#about .a-sec { padding: 24px 0 8px; max-width: 70ch; }
+#about .a-sec + .a-sec { margin-top: 16px; border-top: 1px solid var(--rule); }
+#about .a-sec:last-child { min-height: 60vh; }
+#about h3 { display: flex; align-items: stretch; gap: 12px; margin: 0 0 16px; font-size: 22px; font-weight: 600; line-height: 1.2; }
+#about h3 .n { display: flex; align-items: center; justify-content: center; flex: none; width: 36px; min-height: 36px; background: var(--ink); color: var(--paper); font-size: 16px; font-variant-numeric: tabular-nums; }
+#about p, #about ul, #about ol { margin: 0 0 12px; }
+#about ul, #about ol { padding-left: 22px; }
+#about li { margin: 0 0 4px; }
+#about .lead { font-size: 16px; font-weight: 600; }
+#about a { color: var(--ink); text-decoration-color: var(--rule); text-underline-offset: 3px; }
+#about a:hover { text-decoration-color: var(--ink); }
+#about code { font: 13px/1.4 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; padding: 0 4px; background: var(--paper-deep); }
+#about pre { margin: 0 0 14px; padding: 10px 14px; overflow-x: auto; border: 1px solid var(--rule); background: var(--paper-deep); }
+#about pre code { padding: 0; background: none; white-space: pre; }
+
+#about .a-toc { grid-area: toc; min-height: 0; overflow: auto; padding: 58px 20px 20px; border-left: 1px solid var(--ink); background: var(--paper); }
+#about .a-toc h3 { display: block; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); font-size: 22px; }
+#about .a-toc ul { margin: 0; padding: 0; list-style: none; }
+#about .a-toc li { margin: 0; }
+#about .a-toc button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 4px 0; border: 0; background: none; text-align: left; }
+#about .a-toc button::before { content: ''; flex: none; width: 22px; height: 12px; border-top: 2px dashed var(--ink-soft); box-sizing: border-box; }
+#about .a-toc button:hover { background: var(--hover); }
+#about .a-toc button[aria-current] { color: var(--mark); }
+#about .a-toc button[aria-current]::before { height: 14px; border: 1px solid var(--mark); background: repeating-linear-gradient(135deg, var(--mark) 0 1.5px, transparent 1.5px 4px); }
+
+#about .a-card { grid-area: card; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; border: solid var(--ink); border-width: 1px 0 0 1px; background: var(--paper); }
+#about .a-card .q { grid-row: span 2; display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--paper); font-weight: 600; }
+#about .a-card .t { grid-column: span 2; padding: 8px 14px; min-width: 0; }
+#about .a-card strong { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; text-transform: uppercase; }
+#about .a-card small { display: block; font-size: 12px; color: var(--ink-soft); }
+#about .a-card .cell { display: flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; border: 0; border-top: 1px solid var(--rule); background: none; text-decoration: none; white-space: nowrap; }
+#about .a-card .cell + .cell { border-left: 1px solid var(--rule); }
+#about .a-card .cell:hover { background: var(--hover); }
+#about .a-nota { grid-area: nota; display: flex; align-items: stretch; margin: 0; border-top: 1px solid var(--ink); background: var(--paper); }
+#about .a-nota b { display: flex; align-items: center; padding: 0 16px; border-right: 1px solid var(--ink); font-weight: 600; }
+#about .a-nota span { padding: 8px 16px; color: var(--ink-soft); }
+
+@media (max-width: 700px) {
+  #about { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; grid-template-areas: 'head' 'toc' 'main' 'card' 'nota'; }
+  #about .a-head { padding: 44px 14px 8px; }
+  #about .a-main { padding: 0 14px 24px; }
+  #about .a-toc { padding: 0 14px 8px; border-left: 0; }
+  #about .a-toc h3 { display: none; }
+  #about .a-toc ul { display: flex; flex-wrap: wrap; column-gap: 16px; }
+  #about .a-toc button { min-height: 32px; width: auto; font-size: 13px; }
+  #about .a-toc button::before { width: 12px; }
+  #about .a-card { border-left: 0; }
+  #about .a-nota span { padding: 6px 12px; font-size: 13px; }
+}
 
 @media (max-width: 700px) {
   :root { --m: 6px; }

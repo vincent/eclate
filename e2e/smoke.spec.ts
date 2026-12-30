@@ -8,11 +8,30 @@ test('intro: title alone, then the bars', async ({ page }) => {
   await expect(brand).toBeVisible();
   for (const id of ['#controls', '#sheets', '#panel']) await expect(page.locator(id)).toBeHidden();
   await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(brand.getByRole('link')).toHaveCSS('pointer-events', 'none');
 
   for (const id of ['#controls', '#sheets', '#panel']) await expect(page.locator(id)).toBeVisible();
   await expect(page.locator('canvas')).toHaveCount(1);
   await expect.poll(async () => (await brand.boundingBox())!.y).toBeLessThan(60);
   await expect.poll(async () => (await brand.boundingBox())!.x).toBeLessThan(60);
+});
+
+test('the title opens the project page and closes it again', async ({ page }) => {
+  await page.goto('/?machine=drain-pump');
+  const title = page.getByRole('link', { name: 'Éclaté' });
+  await expect(page.locator('#panel')).toBeVisible(); // the intro is over
+  await title.click();
+  const about = page.locator('#about');
+  await expect(about).toBeVisible();
+  await expect(page.locator('#app')).toBeHidden();
+  expect(page.url()).toContain('?machine=drain-pump#about');
+  await expect(about.getByRole('heading', { level: 3 })).toHaveText(['1Summary', '2Install locally', '3Runtime dependencies', '4Generate a machine', '5Links', 'Contents']);
+  await expect(about.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', 'https://github.com/vincent/eclate');
+  await page.keyboard.press('Escape');
+  await expect(about).toBeHidden();
+  await expect(page.locator('#panel')).toBeVisible();
+  expect(page.url()).toContain('?machine=drain-pump');
+  expect(page.url()).not.toContain('#about');
 });
 
 test('viewer smoke', async ({ page, isMobile }) => {
