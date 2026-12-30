@@ -9,6 +9,7 @@ import { mountControls } from './ui/controls';
 import { mountCallouts } from './ui/callouts';
 import { mountTitleBlock } from './ui/titleblock';
 import { mountSheets, type MachineEntry } from './ui/sheets';
+import { mountAbout } from './ui/about';
 import { toQuizMachine } from '../quiz/model';
 import { mountQuiz, type QuizUI } from '../quiz/ui/panel';
 
@@ -45,6 +46,7 @@ let current: Mounted | null = null;
 let list: MachineEntry[] = machines;
 let token = 0;
 
+mountAbout($('about'));
 const sheets = mountSheets($('sheets'), list, (id) => { void show(id, true); });
 
 function unmount(m: Mounted): void {

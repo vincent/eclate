@@ -30,4 +30,5 @@ Flat. No shadows, no radius. Regions are separated by 1px rules.
 - Callout: dot on the part, leader line, uppercase name. Clickable.
 - Parts list: ruled rows, narrow number column divided by a rule, small soft headings. Current row: number cell inverted. Used by the generate dialog.
 - Info panel: hatched swatch and name, prose, connection list with dashed-line swatch.
+- Project page: opened by clicking the title (`#about` hash), over the app. Heading and text on the left, contents on the right (dashed swatch per entry, current one hatched in `--mark`), a card with GitHub and back cells, and a Nota strip. Text in `src/viewer/ui/about.ts` restates the README.
 - Title block: machine name, view state, three cells (part number, links, explode %).

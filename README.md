@@ -44,7 +44,7 @@ npm install
 npm run dev
 ```
 
-Open the URL Vite prints. Add `?machine=<id>` to go straight to one machine.
+Open the URL Vite prints. Add `?machine=<id>` to go straight to one machine. Click the title for the project page (install and generation notes).
 
 ## Desktop app
 
